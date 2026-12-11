@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d6336c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="捏捏对对碰">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>捏捏对对碰 · 试玩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 直播间摊位，热闹、甜、手感脆
+   IDEA: 一张摆满捏捏的摊桌：进货台、珠碗、盲袋队列、九宫格托盘、价签
+   PICTURE: 九宫格托盘本身，捏捏是自画的 SVG 小团子
+   COLOUR and TYPE: 树莓红桌布为主，奶油托盘为辅，柠檬黄做价签强调；ZCOOL KuaiLe 做标题与数字
+   LAYOUT: 竖屏单列：状态 → 目标条 → 选勺数+队列 → 珠碗 → 九宫格 → 战利品 → 按钮 */
+:root{color-scheme:light dark;
+--bg:light-dark(#d6336c,#2a0f1e);--cloth:light-dark(#c42a60,#230b18);
+--panel:light-dark(#fff7f0,#3a1a2b);--panel2:light-dark(#ffe9dd,#4a2236);
+--ink:light-dark(#2b1530,#fbe9f0);--soft:light-dark(#7a5368,#c9a7b8);
+--acc:#ffd23f;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg) radial-gradient(circle at 12px 12px,var(--cloth) 5px,transparent 6px) 0 0/28px 28px}
+.f{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400}
+.wrap{max-width:500px;margin:0 auto;padding:14px 12px 28px}
+header{display:flex;align-items:center;gap:10px;color:var(--on);flex-wrap:wrap}
+h1{margin:0;font-size:32px;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.chips{display:flex;gap:6px;margin-left:auto}
+.chip{min-width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.18);font-size:15px}
+.chip.on{background:var(--acc);color:#2b1530}.chip.ok{background:rgba(255,255,255,.4)}
+.card{background:var(--panel);border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.16);padding:14px;margin-top:12px;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.1}.stats small{color:var(--soft);font-size:13px}
+.meter{height:16px;border-radius:8px;background:var(--panel2);margin-top:10px;overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff7aa8,#ffd23f);border-radius:8px;transition:width .5s}
+.meter.ok i{background:linear-gradient(90deg,#6cc96a,#ffd23f)}
+.wish{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft);margin-top:8px;flex-wrap:wrap}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 0 0 2px var(--panel2)}
+.tag{background:var(--panel2);border-radius:10px;padding:1px 8px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.shop{background:var(--panel2);border-radius:16px;padding:8px 10px}.shop small{color:var(--soft);font-size:13px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.step button{min-height:44px;width:44px;font-size:24px;border-radius:14px;flex:none}.step b{font-size:30px;line-height:1}
+.pre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}.pre button{min-height:40px;font-size:13px;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.15);padding:0}
+.pre button.on{background:var(--acc);color:#2b1530}
+.bowl{height:70px;margin-top:10px;border-radius:0 0 50px 50px;background:radial-gradient(ellipse at 50% 0,var(--panel2) 62%,transparent 63%),linear-gradient(#e8dccf,#cdbba9);position:relative;overflow:hidden}
+.bead{position:absolute;width:11px;height:11px;border-radius:50%;animation:drop .5s cubic-bezier(.3,1.4,.6,1) both;box-shadow:inset -2px -2px 0 rgba(0,0,0,.18)}
+.bead.big{width:19px;height:19px;box-shadow:0 0 0 3px #fff,0 0 12px #fff}
+.bead.gold{background:radial-gradient(circle at 35% 35%,#fff6b0,#e0a400)!important;box-shadow:0 0 0 3px #fff3a0,0 0 16px #ffd23f}
+@keyframes drop{from{transform:translateY(-80px);opacity:0}}
+.queue{background:var(--panel2);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column}
+.queue small{color:var(--soft);font-size:13px}.queue b{font-size:30px;line-height:1}
+.bags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.bag{width:18px;height:22px;border-radius:4px 4px 7px 7px;background:#ff9fbf;position:relative;animation:pop .3s both}
+.bag::before{content:"";position:absolute;left:3px;right:3px;top:-3px;height:5px;border-radius:2px;background:#e3628f}
+.bag.g{background:#ffd23f}.bag.g::before{background:#d39b00}
+.stage{position:relative;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;background:var(--panel2);border-radius:20px}
+.cell{aspect-ratio:1;border-radius:16px;background:var(--panel);display:grid;place-items:center;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.06)}
+.cell svg{width:76%;height:76%;animation:pop .35s cubic-bezier(.3,1.5,.6,1) both}
+.cell .pt{position:absolute;bottom:4px;right:6px;font-size:13px;background:var(--acc);color:#2b1530;border-radius:8px;padding:0 6px;line-height:1.5}
+.cell .rt{position:absolute;top:4px;left:6px;font-size:13px;border-radius:8px;padding:0 6px;color:#fff;line-height:1.5}
+.cell.r1{box-shadow:0 0 0 3px #5aa9ff}.cell.r2{box-shadow:0 0 0 3px #ffb400,0 0 14px #ffd23f}.cell.r3{box-shadow:0 0 0 3px #ff4fa0,0 0 18px #ffd23f}
+.cell.w{background:radial-gradient(circle,#fff6c4,var(--panel) 70%)}
+.cell.hit svg{animation:hit .42s ease-in forwards}
+.loot{min-height:46px;display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin-top:8px;padding:4px 6px;border-radius:14px;border:2px dashed var(--panel2)}
+.loot svg{width:30px;height:30px;animation:pop .3s both}.loot em{color:var(--soft);font-size:13px;font-style:normal}
+.dm{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:20px}
+.dm span{position:absolute;left:100%;white-space:nowrap;color:#fff;font-size:15px;padding:1px 10px;border-radius:12px;background:rgba(43,21,48,.62);animation:fly 5.5s linear forwards}
+.slip{position:absolute;left:50%;top:26%;z-index:4;pointer-events:none;width:150px;padding:10px 12px 12px;text-align:center;background:#fffdf6;color:#2b1530;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.25);background-image:repeating-linear-gradient(transparent 0 22px,#f0e2d8 22px 23px);animation:slip 1.5s cubic-bezier(.3,1.2,.5,1) forwards}
+.slip::before{content:"";position:absolute;left:50%;top:-6px;width:36px;height:12px;margin-left:-18px;background:rgba(255,210,63,.75);transform:rotate(-4deg)}
+.slip small{display:block;font-size:13px;color:#7a5368}.slip b{display:block;font-size:24px;line-height:1.2}
+.slip.x2 b{color:#d6336c}.slip.gift b{color:#2f9e44}.slip.blank b{color:#9a8f96}
+.nx{background:#d6336c;color:#fff;border-radius:8px;padding:0 6px;font-size:12px;animation:pulse 1s infinite}
+.cell .pt.d{background:#d6336c;color:#fff}
+@keyframes slip{0%{transform:translate(-50%,10px) scale(.3,.05) rotate(-8deg);opacity:0}18%{transform:translate(-50%,0) scale(1) rotate(-3deg);opacity:1}72%{transform:translate(-50%,0) scale(1) rotate(-3deg);opacity:1}100%{transform:translate(calc(-50% + var(--tx)),var(--ty)) scale(.25) rotate(8deg);opacity:0}}
+.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:30px;color:#fff;background:#2b1530;padding:6px 18px;border-radius:16px;pointer-events:none;white-space:nowrap;animation:toast 1.1s ease-out forwards;z-index:3}
+.btns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:12px}
+button{font:inherit;min-height:48px;border:0;border-radius:16px;cursor:pointer;color:var(--ink);background:var(--panel);box-shadow:0 5px 0 rgba(0,0,0,.18);font-size:18px;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.big{background:var(--acc);color:#2b1530;font-size:22px}
+.auto.on{background:#6cc96a;color:#fff}
+.go{grid-column:1/-1;background:#6cc96a;color:#fff;animation:pulse 1.2s infinite}
+.log{color:var(--on);font-size:14px;text-align:center;margin-top:10px;min-height:21px}
+.foot{color:rgba(255,255,255,.75);font-size:13px;text-align:center;margin-top:14px}
+.modal{position:fixed;inset:0;background:rgba(30,8,20,.6);display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.sheet{background:var(--panel);border-radius:24px;max-width:420px;width:100%;padding:20px;text-align:center;animation:pop .35s both;max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 6px;font-size:32px;line-height:1.1}
+.sheet.wide{max-width:560px;text-align:left}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;color:var(--on);flex-wrap:wrap}
+.bar span{font-size:17px}.bar button{min-height:44px;padding:0 18px;font-size:16px}
+.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#e0a400);vertical-align:-2px;margin-right:5px;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.coinbig{font-size:26px;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sum button{min-height:44px;font-size:15px;padding:0 14px}
+.tick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.tick span{background:var(--panel2);border-radius:10px;padding:2px 9px;font-size:13px;white-space:nowrap}
+i.up,i.dn{font-style:normal}.up{color:#d6336c}.dn{color:#2f9e44}
+.inv{display:grid;gap:6px;margin:12px 0}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border-radius:14px;padding:6px 10px}
+.it svg{width:44px;height:44px}.it b{display:block;font-size:15px;font-weight:600}.it small{color:var(--soft);font-size:13px}
+.it .n{color:var(--soft);font-weight:400}
+.it button{min-height:44px;font-size:15px;padding:0 12px;white-space:nowrap;background:var(--acc);color:#2b1530}
+.rtag{color:#fff;border-radius:8px;padding:0 6px;font-size:12px;font-weight:400}
+.empty{text-align:center;padding:24px 0}
+.sheet h3{margin:18px 0 8px;font-size:18px}.sheet h3 small{font-size:13px;color:var(--soft);font-weight:400}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{background:var(--panel2);border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;justify-content:center;border:2px dashed rgba(122,83,104,.35)}
+.slot.on{border:2px solid var(--acc)}.slot.lock{opacity:.85}
+.slot svg{width:52px;height:52px}.slot b{font-size:15px}.slot small{font-size:12px;color:var(--soft);line-height:1.35}
+.slot button{min-height:40px;font-size:14px;padding:0 10px;margin-top:4px}
+.upg .lvl{width:44px;height:44px;border-radius:12px;background:var(--acc);color:#2b1530;display:grid;place-items:center;font-size:18px}
+.upg button{background:var(--acc);color:#2b1530}
+.acts{display:flex;flex-direction:column;gap:6px}
+.it .sit{background:#6cc96a;color:#fff}
+.it small.ps{display:block;color:#b8860b}
+.tag.tb{display:inline-flex;align-items:center;gap:2px}.tag.tb svg{width:20px;height:20px}
+.sheet p{margin:6px 0;color:var(--soft)}
+.roi{font-size:46px;line-height:1.1;color:#d6336c}
+.rows{display:grid;gap:6px;margin:12px 0;text-align:left}
+.rows div{display:flex;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:12px;padding:8px 12px}
+.rows b{white-space:nowrap}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.colors button{height:64px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;gap:2px}
+.colors button.sel{outline:4px solid #2b1530;outline-offset:-4px}
+.colors .dot{width:24px;height:24px}
+.buffs{display:grid;gap:10px;margin:14px 0}
+.buffs button{text-align:left;padding:12px 14px;display:block}
+.buffs b{display:block;font-size:20px}.buffs small{color:var(--soft);font-size:14px}
+.sheet .big{width:100%;margin-top:6px}
+.hidden svg{width:min(60vw,240px);height:auto;animation:spin 1.4s cubic-bezier(.3,1.5,.6,1) both;filter:drop-shadow(0 0 24px #ffd23f)}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:10;animation:fall 2.4s linear forwards;pointer-events:none}
+@keyframes pop{0%{transform:scale(.2) translateY(14px);opacity:0}70%{transform:scale(1.12)}100%{transform:none;opacity:1}}
+@keyframes hit{30%{transform:translateY(-14px) scale(1.2)}100%{transform:translateY(120px) scale(.3);opacity:0}}
+@keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+@keyframes pulse{50%{transform:scale(1.03)}}
+/* 达线大字 + 自动拆完剩余袋子的提示条 */
+.reach{position:absolute;left:50%;top:40%;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;transform:translate(-50%,-50%);animation:reach 1.7s cubic-bezier(.3,1.4,.5,1) forwards}
+.reach b{display:block;font-size:68px;line-height:1;color:#ffd23f;-webkit-text-stroke:3px #2b1530;paint-order:stroke fill;text-shadow:0 6px 0 #2b1530}
+.reach small{display:inline-block;margin-top:12px;font-size:16px;color:#fff;background:#2b1530;padding:4px 14px;border-radius:12px}
+@keyframes reach{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(-4deg)}36%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}82%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-75%) scale(.9) rotate(-4deg)}}
+.rushb{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;font-size:15px;color:#2b1530;background:#ffd23f;padding:4px 14px;border-radius:14px;box-shadow:0 2px 0 #2b1530;animation:pulse .8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.reach{animation:none;opacity:1}.rushb{animation:none}}
+@keyframes spin{from{transform:scale(0) rotate(-200deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.dayn{font-size:15px;align-self:center;margin-right:2px}
+.chip.boss{background:rgba(43,21,48,.35)}.chip.boss.on{background:#2b1530;color:var(--acc)}
+.bossln{font-size:13px;color:var(--soft);margin-top:6px;padding:4px 10px;border-radius:10px;background:var(--panel2)}
+.bossln.on{background:#2b1530;color:#fff}.bossln b{color:inherit}
+.cpn{background:var(--acc);color:#2b1530;border-radius:8px;padding:0 6px}.cpn:empty{display:none}
+.cell.lock{background:repeating-linear-gradient(45deg,var(--panel2) 0 8px,rgba(43,21,48,.12) 8px 16px);box-shadow:inset 0 0 0 2px rgba(43,21,48,.18)}
+.cell.fd svg{filter:grayscale(1) opacity(.55)}.cell.fg svg{filter:grayscale(1) blur(3px) opacity(.5)}.cell.fg::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:700;color:var(--soft)}.cell.fd::after{content:"褪色";position:absolute;top:4px;right:6px;font-size:12px;color:var(--soft)}
+.bosscard{background:#2b1530;color:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;text-align:left;display:grid;gap:2px}
+.bosscard small{color:#c9a7b8;font-size:13px}.bosscard b{font-size:26px;line-height:1.1;color:var(--acc)}
+.rows .bossrow{background:#2b1530;color:#fff}
+.sheet p.new{color:#2f9e44;font-weight:600}
+.vs{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;background:#d6336c;color:#fff;border-radius:8px;padding:1px 6px;vertical-align:3px}
+button.cell{padding:0;min-height:0;font:inherit;border:0;cursor:pointer}
+.cell.stone{background:radial-gradient(circle at 50% 60%,#e6ddd3,var(--panel) 75%)}.cell.stone:disabled{opacity:1;cursor:default}
+.cell.stone .pt{background:#2b1530;color:#fff}.cell.stone:not(:disabled):hover{transform:scale(1.04)}
+.buffs button.pick{outline:4px solid var(--acc);outline-offset:-4px}.vs.fst{background:#2f9e44}
+
+.bag.k{background:#2b1530}.bag.k::before{background:#000}
+.bag.ks::after,.bag.kr::after{position:absolute;inset:3px 0 0;text-align:center;font-size:10px;line-height:18px;color:#fff}
+.bag.ks::after{content:"石"}.bag.kr::after{content:"稀";color:var(--acc)}
+.cell.tp::before{content:"";position:absolute;left:-4px;right:-4px;top:42%;height:16px;background:rgba(255,226,140,.85);transform:rotate(-14deg);z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.cell .tpn{position:absolute;top:4px;right:6px;font-size:12px;background:#b8860b;color:#fff;border-radius:8px;padding:0 6px;line-height:1.5;z-index:3}
+.cell .pt.rt2{background:#9a8f96;color:#fff;text-decoration:line-through}
+.slip.ret b{color:#d6336c}
+.jars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jars button{text-align:left;padding:10px 12px;display:block}.jars b{display:block;font-size:18px}.jars small{color:var(--soft);font-size:13px}.jars button.pick{outline:4px solid var(--acc);outline-offset:-4px}
+.upg .lvl.jar{background:var(--panel)}.upg .lvl.jar svg{width:40px;height:40px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+@media (max-width:380px){h1{font-size:26px}.stats b{font-size:20px}}
+.home{text-align:center;position:relative;padding-top:26px}
+.home h1{font-size:44px;margin:6px 0 0;color:var(--bg);letter-spacing:2px;text-shadow:0 3px 0 var(--acc)}
+.home .sub{color:var(--soft);margin:4px 0}
+.awn{position:absolute;top:-14px;left:-14px;right:-14px;height:28px;border-radius:18px 18px 0 0;background:repeating-linear-gradient(90deg,var(--bg) 0 28px,#fff7f0 28px 56px);mask:radial-gradient(14px at 50% 100%,transparent 98%,#000) 0 0/28px 100%;-webkit-mask:radial-gradient(14px at 50% 100%,#0000 98%,#000) 0 0/28px 100%}
+.stall{margin:16px auto 8px;max-width:360px}
+.stall .nies{display:flex;justify-content:center;gap:4px;padding:0 10px}
+.stall .nies svg{width:62px;height:62px;animation:bob 2.4s ease-in-out infinite}
+.stall .nies svg:nth-child(2n){animation-delay:-1.2s}
+.stall .tbl{height:22px;border-radius:8px;background:linear-gradient(#c98b5a,#a96c42);box-shadow:0 5px 0 rgba(0,0,0,.18);margin-top:-6px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.hstat div{background:var(--panel2);border-radius:14px;padding:8px 4px}.hstat b{display:block;font-size:20px}.hstat small{color:var(--soft);font-size:12px}
+.hbtns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.spd{display:flex;gap:6px}.spd button.on{background:var(--acc);color:#2b1530}
+@media (prefers-reduced-motion:reduce){.stall .nies svg{animation:none}}
+.dxtabs{display:flex;gap:6px;flex-wrap:wrap}.dxtabs button.on{background:var(--acc);color:#2b1530}
+.dxrow{margin-top:12px}.dxh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.dxh small{color:var(--soft);font-size:12px;flex:1}
+.dxg{display:grid;gap:3px}.dxc{aspect-ratio:1;border-radius:8px;background:var(--panel2);display:grid;place-items:center;position:relative;padding:0;min-height:0;border:0;font-size:11px;color:var(--soft)}
+.dxc svg{width:92%;height:92%}.dxc.sil svg{filter:grayscale(1) brightness(.6) opacity(.25)}.dxc.lk{background:repeating-linear-gradient(45deg,var(--panel2) 0 4px,transparent 4px 8px)}
+.dxc.sel{outline:3px solid var(--acc)}.dxc.hid{grid-column:span 2}
+.dxm{position:absolute;right:1px;bottom:1px;display:flex;gap:1px}.dxm i{width:6px;height:6px;border-radius:50%}
+.dxrw{padding:2px 10px;font-size:13px;min-height:0}.dxrw0,.dxok{font-size:12px;color:var(--soft)}.dxok{color:#3a9a5a}
+.dxdet{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:14px;padding:8px;margin-top:8px}.dxdet svg{width:56px;height:56px;flex:none}.dxdet small{display:block;color:var(--soft);font-size:12px}
+.tip{position:fixed;left:0;right:0;margin:0 auto;bottom:18px;width:min(92vw,420px);z-index:20;background:var(--panel);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 8px 0 rgba(0,0,0,.18),0 0 0 3px var(--acc);animation:pop .3s}
+.tip b{font-size:18px}.tip p{margin:4px 0 8px;font-size:14px}.tip button{float:right;padding:4px 14px;min-height:0}
+[data-info]{cursor:help}.unk{color:var(--soft);font-weight:400}
+.rules{padding-left:20px;margin:4px 0;font-size:14px}.rules li{margin:3px 0}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.flt button,.flt select{padding:3px 10px;min-height:0;font-size:13px}.flt button.on,.flt select.on{background:var(--acc);color:#2b1530}
+.flt select{font:inherit;font-size:13px;border:0;border-radius:12px;background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}.fltn{margin:4px 0 0;font-size:13px}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}.pager span{color:var(--soft);font-size:14px}.pager button{padding:4px 12px;min-height:0}
+.bowlw{position:relative}
+.spoon{position:absolute;left:50%;top:-34px;width:120px;margin-left:-60px;opacity:0;pointer-events:none;z-index:3;transform-origin:30% 55%}
+.spoon svg{width:120px;height:60px;display:block}.spoon b{position:absolute;right:4px;top:-6px;background:var(--acc);color:#2b1530;border-radius:10px;padding:0 7px;font-size:15px}
+.spoon.pour{animation:scoop 1s ease-in-out both}
+@keyframes scoop{0%{transform:translate(110px,-30px) rotate(25deg);opacity:0}15%{transform:translate(90px,-6px) rotate(30deg);opacity:1}32%{transform:translate(80px,-24px) rotate(5deg)}52%{transform:translate(0,-14px) rotate(0)}72%{transform:translate(-6px,-6px) rotate(-75deg);opacity:1}100%{transform:translate(-20px,-40px) rotate(-85deg);opacity:0}}
+.bead.shine{animation:drop .5s cubic-bezier(.3,1.4,.6,1) both,shine 1.2s ease-out both}
+@keyframes shine{0%,40%{filter:brightness(1)}55%{filter:brightness(1.8) drop-shadow(0 0 8px #fff)}100%{filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){.spoon{display:none}}
+.cell.warn{box-shadow:inset 0 0 0 4px #e8474f;background:#ffe3e3;animation:warn 1s ease-in-out infinite}
+@keyframes warn{50%{box-shadow:inset 0 0 0 4px rgba(232,71,79,.25),0 0 12px rgba(232,71,79,.6)}}
+@media (prefers-reduced-motion:reduce){.cell.warn{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 class="f">捏捏对对碰</h1><div class="chips f" id="chips"></div></header>
+  <div class="bar"><span class="f"><i class="coin"></i>金币 <b id="coins">0</b> · 库存 <b id="stock">0</b> 只</span><button id="shopBtn">仓库 · 上桌</button></div>
+
+  <div class="card">
+    <div class="stats f">
+      <div><small>本金</small><b id="cash">50</b></div>
+      <div><small>本场价值</small><b id="val">0</b></div>
+      <div><small>目标线</small><b id="tgt">60</b></div>
+    </div>
+    <div class="meter" id="meter"><i id="bar" style="width:0"></i></div>
+    <div class="wish" id="wish"></div>
+    <div class="wish" id="tbl"></div>
+    <div class="bossln" id="boss"></div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div class="shop"><small>买几勺 <span id="lim"></span> <span class="cpn" id="cp"></span></small><div class="step"><button id="minus" aria-label="少一勺">−</button><b class="f" id="nb">2</b><button id="plus" aria-label="多一勺">+</button></div><div class="pre" id="pre"></div></div>
+      <div class="queue"><small>袋子队列 <span class="nx" id="nx" hidden>下一袋 ×2</span></small><b class="f" id="qn">0</b><div class="bags" id="bags"></div></div>
+    </div>
+    <div class="bowlw"><div class="bowl" id="bowl" aria-label="珠碗"></div><div class="spoon" id="spoon" aria-hidden="true"></div></div>
+    <div class="stage">
+      <div class="grid" id="grid"></div>
+      <div class="dm" id="dm"></div>
+    </div>
+    <div class="loot" id="loot"><em>碰中的捏捏会飞到这里</em></div>
+  </div>
+
+  <div class="btns" id="btns">
+    <button class="big f" id="buy">买 2 勺 · 24</button>
+    <button id="open">拆一袋</button>
+    <button class="auto" id="auto" style="grid-column:1/-1;min-height:44px;font-size:16px">自动连拆：关</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="foot">示例数值均为文档里的占位值 · 图鉴 <span id="dex">0</span>/<span id="dexT">73</span></div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="tip" id="tip" hidden role="status"></div>
+
+<script>
+{
+const C={cash0:50,cashStep:10,cashCost:[300,500,800,1200],slotCost:[0,600,1800],price:9,sell:.2,dec:.85,rescue:[15,30,60],failCoin:10,retWave:.3,rain:.1,clearBonus:100,beads:[6,10],big:[[0,.15],[1,.35],[2,.30],[3,.15],[4,.05]],gold:.03,note:.25,carry:.3,
+ targets:[[40,70,110],[200,340,550],[900,1400,2200]],stipend:[20,40,80],limit:[7,18,50],up:3,locks:2};
+const SN=['小场','中场','Boss 场'];
+/* 摊位等级：限制逐级叠加，金币倍率作用于局内金币（超额奖励、通关奖励、原石金币） */
+const LV=[
+ {n:'地摊',tm:1,coin:1,gold:1,stone:0,d:'没有额外限制',first:300},
+ {n:'夜市',tm:1.25,coin:1.3,gold:1,stone:0,d:'目标线 ×1.25',first:600,unl:800},
+ {n:'批发市场',tm:1.25,coin:1.6,gold:1.5,stone:.03,black:.03,tape:.05,ret:.1,d:'目标线 ×1.25；会出现石头、黑袋、胶带和退货单',first:1000,unl:2000},
+ {n:'展会',tm:1.5,coin:2,gold:1.5,stone:.03,black:.03,tape:.05,ret:.1,every:1,d:'目标线 ×1.5；小场、中场也各带 1 个随机负面效果；卡格子物品同批发市场',first:1600,unl:5000},
+ {n:'限定首发',tm:1.8,coin:2.5,gold:1.5,stone:.03,black:.03,tape:.05,ret:.1,every:1,boss2:1,hid:2,d:'目标线 ×1.8；Boss 场有 2 个负面效果，小场、中场各 1 个；卡格子物品同批发市场',first:2500,unl:10000}];
+/* 引导：第一次遇到时弹的提示（只弹一次，记在 P.seen） */
+const TIPS={
+ wish:['许愿色','拆到许愿色的捏捏不进格子，直接入库，并且队列 +1 袋。每场开摊前选。'],
+ goal:['目标线','本场价值达到目标线就能结算。达线前本金花光就输了；达线后可以继续进货多赚，也可以见好就收。'],
+ hit:['碰中','新拆的捏捏和格子里同色的凑成一对，一起飞走入库，队列 +1 袋。连着碰中叫连碰。'],
+ note:['纸条','拆袋时随机夹带：可能是再来一袋、赠品、下一袋 ×2，也可能是空白。'],
+ full:['满格','格子全满又碰不掉，这次进货就结束，剩下的袋子作废。格子快满时可以见好就收；腾位 buff、扩台都能缓解。'],
+ clear:['达线了','可以点「见好就收」结算本场：30% 的价值转进下一场本金，超出目标线的部分换金币。也可以继续进货。'],
+ buff:['三选一','打完 Boss 场选一个 buff，只在本局有效。明天的 Boss 已经公布：第一个选项专门克制它，另外两个是通用收益，看你想稳住明天还是多赚。'],
+ cp:['勺券','一张抵一勺的钱，而且不占限购。'],
+ sub:['开摊补贴','从第 2 场起，每场开摊都会送一点本金，越往后越多。'],
+ stone:['石头','占住一格，碰不掉。点它花本金敲掉。锤子 buff、清洁海豹可以对付。'],
+ black:['黑袋','队列里黑色的袋子：可能开出石头，也可能是金珠级的好货。透视镜 buff、透明水母能提前看。'],
+ tape:['胶带','被粘住的捏捏几袋之内碰不掉，格子上会显示还剩几袋。剪刀 buff、八爪章鱼可以对付。'],
+ warn1:['只剩最后一格','再拆出一只碰不掉的捏捏就满格了：这次进货结束，剩下的袋子作废。可以见好就收，或者继续拆碰碰运气。真满格时可以花本金救场（第一次免费）。自动连拆先帮你停下了。'],
+ ret:['退货单','这袋的价值不计入本场（捏捏照样入库）。验货员 buff、验货企鹅可以对付。']};
+const COUNTER={fade:'换色喷漆 buff',price:'熟客价 buff、存钱罐兔',limit:'囤货 buff、抱抱熊、勺券',shrink:'腾位 buff（解开锁住的格子）、扩台',nowish:'纸条翻倍 buff、许愿蛙（许愿落空时照样生效）',fog:'透视镜 buff',retwave:'验货员 buff、验货企鹅',rain:'锤子 buff、清洁海豹'};
+let tipQ=[];
+function tipShow(t,x){tipQ.push([t,x]);if(tipQ.length===1)tipNext()}
+function tipNext(){const el=$('tip');if(!tipQ.length){el.hidden=true;return}const[t,x]=tipQ[0];el.innerHTML=`<b class="f">${t}</b><p>${x}</p><button id="tipOk">知道了</button>`;el.hidden=false;$('tipOk').onclick=()=>{tipQ.shift();tipNext()}}
+function tip(k){if(!P||P.seen[k])return;P.seen[k]=1;save();
+  if(TIPS[k])tipShow(...TIPS[k]);
+  else if(k.startsWith('b_')){const b=BOSS[k.slice(2)];tipShow('负面效果 · '+b.n,`${b.d()}。应对：${COUNTER[k.slice(2)]}。`)}}
+function bossInfo(k){const b=BOSS[k];return `<b>${b.n}</b>：${b.d()}。应对：${COUNTER[k]}`}
+/* 卡格子物品：键名和 LV 里的概率字段一致，反制 buff 用 vs 指向它 */
+const ITEM={stone:'石头',black:'黑袋',tape:'胶带',ret:'退货单'};
+const STONE=[5,10,20];
+/* 台面：2×3 起步配 9 色珠罐；扩到 3×3 同时进 12 色货。4×3 留给 14 色以上的新珠罐 */
+const GRID=[{n:'2×3',cells:6},{n:'3×3',cells:9,cost:400},{n:'4×3',cells:12,cost:1600,jar:'sea'}];
+const lockN=()=>S.cells===6?1:2;
+const COLORS=[['樱粉','#ff7aa8'],['橘橙','#ff9a3c'],['柠黄','#ffd23f'],['草绿','#6cc96a'],['薄荷','#4fd1c5'],['天蓝','#5aa9ff'],['葡紫','#a07cf0'],['奶白','#f6efe4'],['樱桃红','#e8474f'],['可可','#a8754f'],['藏青','#3d4f9e'],['雾灰','#b5adb8'],['珊瑚橙','#ff6f59'],['海盐蓝','#a9e4f5']];
+const STYLES=[['猫猫','cat',5],['兔兔','rabbit',4],['熊熊','bear',4],['鸭鸭','duck',3],['蛙蛙','frog',2],['猪猪','pig',3]];
+const SEA=[['海豹','seal',4],['企鹅','penguin',4],['章鱼','octo',3],['水母','jelly',3]];
+/* 珠罐：款式、隐藏款、每种台面下的颜色数；max = 这个珠罐能用到的最大台面 */
+const JARS=[
+ {id:'candy',n:'糖果罐',styles:STYLES,hidden:['星星猫','star'],ncol:[9,12,12],max:1,d:'陆地小动物'},
+ {id:'sea',n:'海洋罐',styles:SEA,hidden:['星星鲸','whale'],ncol:[9,14,14],max:2,cost:2000,d:'海洋小动物，14 种颜色，款式带反制类被动'}];
+const ALLST=[...STYLES,...SEA],HID={star:'星星猫',whale:'星星鲸'};
+const jarOf=id=>JARS.find(j=>j.id===id);
+const RAR=[['普通',1,.75,''],['稀有',4,.2,'#5aa9ff'],['限定',15,.045,'#ffb400'],['隐藏',100,.005,'#ff4fa0']];
+const BUFFS=[
+ {id:'wish2',n:'双许愿色',d:'每场开始时可以选两种许愿色'},
+ {id:'note2',n:'纸条翻倍',d:'拆袋时纸条出现率 ×2'},
+ {id:'big',n:'大珠子 +',d:'每勺有 40% 概率多捞到 1 颗大珠子'},
+ {id:'combo',n:'连碰加成',d:'一次进货里连续碰中 3 次以上，这批价值 ×1.5'},
+ {id:'first',n:'开门红',d:'每次进货的第一袋必定是许愿色'},
+ {id:'cheap',n:'熟客价',d:'每勺价格 -2',vs:'price'},
+ {id:'spray',n:'换色喷漆',d:'Boss 场褪色的颜色改算许愿色',vs:'fade'},
+ {id:'room',n:'腾位',d:'每场第一次满格时改为清掉 3 格，进货继续；缩台锁住的格子全部解开',vs:'shrink'},
+ {id:'stock',n:'囤货',d:'每场开摊送 3 张勺券（勺券不占限购）',vs:'limit'},
+ {id:'hammer',n:'锤子',d:'拆到石头时直接敲碎，还能拿到原石奖励',vs:'stone',vb:'rain'},
+ {id:'cut',n:'剪刀',d:'胶带一出现就剪掉，捏捏照常能碰',vs:'tape'},
+ {id:'check',n:'验货员',d:'退货单变成「再来一袋」，价值照算；纸条出现率 +10%',vs:'ret',vb:'retwave'},
+ {id:'spy',n:'透视镜',d:'队列里的黑袋提前显示里面是石头还是稀有款；起雾时颜色照常显示、当袋就能碰；纸条出现率 +10%',vs:'black',vb:'fog'}];
+/* Boss 后三选一：1 个克制明天 Boss 的对策 + 2 个通用（许愿落空用纸条翻倍）。卡格子物品的对策在有该物品的摊位算通用 */
+const CT={price:'cheap',fade:'spray',shrink:'room',limit:'stock',rain:'hammer',retwave:'check',fog:'spy',nowish:'note2'};
+const GEN=['wish2','note2','big','combo','first','hammer','cut','check','spy'];
+/* Boss 负面效果：每天开始时公布，只作用于当天第 3 场 */
+const BOSS={
+ fade:{n:'褪色',d:()=>`${S&&S.fadeC!=null?COLORS[S.fadeC][0]:'随机一种颜色'}碰不了，拆到会一直占着格子`},
+ price:{n:'涨价',d:()=>`每勺 +¥${C.up}`},
+ limit:{n:'限购',d:()=>`最多买 ${C.limit[S.day]} 勺`},
+ shrink:{n:'缩台',d:()=>`格子锁住 ${lockN()} 格`},
+ nowish:{n:'许愿落空',d:()=>'拆到许愿色不加袋（照样直接入库）'},
+ fog:{n:'起雾',d:()=>'新拆出的捏捏看不清颜色，当袋碰不了；下一袋显色时，格子里有同色的才碰掉'},
+ retwave:{n:'退货潮',d:()=>`纸条里多出退货单（+${Math.round(C.retWave*100)}%）`},
+ rain:{n:'石头雨',d:()=>`每袋有 ${Math.round(C.rain*100)}% 概率是石头`}};
+const DM={blank:['空的哈哈哈','主播被骗了','白纸一张'],hit:['碰！','好家伙','碰碰碰','这手气可以'],combo:['欧皇附体','吸欧气','连碰了！','主播今天好运'],rare:['求链接','这也太欧了','出货了！','我也要这个色'],miss:['下一勺必出','稳住','没事下勺回本'],wish:['许愿成功','金光！','愿望达成']};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+let S,dex=new Set(),actx;
+try{dex=new Set(JSON.parse(localStorage.getItem('nienie-dex')||'[]'))}catch(e){}
+/* 图鉴明细：key → {t:第一次开出的时间, n:开出过几只, r:见过的稀有度（位）}；旧存档只有收集过的 key */
+let DX={};try{DX=JSON.parse(localStorage.getItem('nienie-dex2')||'{}')||{}}catch(e){}
+for(const k of dex)if(!DX[k])DX[k]={t:0,n:0,r:0};
+function dexRec(n){const k=HID[n.st]?n.st:n.st+'-'+n.c,e=DX[k]||(DX[k]={t:Date.now(),n:0,r:0});e.n++;e.r|=1<<n.r;if(!e.t)e.t=Date.now();dex.add(k);
+  try{localStorage.setItem('nienie-dex',JSON.stringify([...dex]));localStorage.setItem('nienie-dex2',JSON.stringify(DX))}catch(e){}}
+
+const later=(f,ms)=>setTimeout(f,(ms||0)*(P&&P.spd||1));
+function tone(f,d=.08){if(P&&P.mute)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d+.1);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d+.12)}catch(e){}}
+const has=id=>S.buffs.includes(id);
+const isBoss=()=>S&&S.stage===2;
+const bossIs=id=>!!(S&&S.dfx&&S.dfx[S.stage].includes(id));
+const fxNames=a=>a.map(k=>BOSS[k].n).join(' + ');
+const fxDesc=a=>a.map(k=>`<b>${BOSS[k].n}</b>：${BOSS[k].d()}`).join('；');
+const price=()=>C.price-(S&&has('cheap')?2:0)+(bossIs('price')?C.up:0);
+const limitLeft=()=>bossIs('limit')?C.limit[S.day]-S.bought:Infinity;
+/* n 勺要花多少：先用勺券，勺券不占限购 */
+const useCp=n=>Math.min(n,S.coupon);
+const cost=n=>(n-useCp(n))*price();
+const canBuy=n=>n>=1&&cost(n)<=S.cash&&n-useCp(n)<=limitLeft();
+const isWish=c=>S.wish.includes(c)||(bossIs('fade')&&has('spray')&&c===S.fadeC);
+const faded=c=>bossIs('fade')&&!has('spray')&&c===S.fadeC;
+const openCells=()=>S.grid.map((x,i)=>!x&&!S.lock.includes(i)?i:-1).filter(i=>i>=0);
+
+function nie(n){
+  const gold=!!HID[n.st],col=gold?'#ffd23f':COLORS[n.c][1],dk=gold?'#e0a400':'rgba(43,21,48,.22)';
+  let ears='',extra='',eyes=true,front='',body=null;
+  switch(n.st){
+   case'cat':ears=`<polygon points="12,28 17,7 29,22" fill="${col}" stroke="${dk}" stroke-width="2"/><polygon points="48,28 43,7 31,22" fill="${col}" stroke="${dk}" stroke-width="2"/>`;break;
+   case'rabbit':ears=`<ellipse cx="22" cy="14" rx="5" ry="13" fill="${col}" stroke="${dk}" stroke-width="2"/><ellipse cx="38" cy="14" rx="5" ry="13" fill="${col}" stroke="${dk}" stroke-width="2"/><ellipse cx="22" cy="15" rx="2" ry="8" fill="#ffb3c8"/><ellipse cx="38" cy="15" rx="2" ry="8" fill="#ffb3c8"/>`;break;
+   case'bear':ears=`<circle cx="15" cy="22" r="7" fill="${col}" stroke="${dk}" stroke-width="2"/><circle cx="45" cy="22" r="7" fill="${col}" stroke="${dk}" stroke-width="2"/>`;break;
+   case'duck':ears=`<path d="M30 20 q-2 -9 4 -10 q-6 4 -1 10z" fill="${col}" stroke="${dk}" stroke-width="2"/>`;extra=`<ellipse cx="30" cy="42" rx="7" ry="3.6" fill="#ff9a3c"/>`;break;
+   case'frog':ears=`<circle cx="20" cy="22" r="8" fill="${col}" stroke="${dk}" stroke-width="2"/><circle cx="40" cy="22" r="8" fill="${col}" stroke="${dk}" stroke-width="2"/><circle cx="20" cy="22" r="4.5" fill="#fff"/><circle cx="40" cy="22" r="4.5" fill="#fff"/><circle cx="21" cy="23" r="2.4" fill="#2b1530"/><circle cx="41" cy="23" r="2.4" fill="#2b1530"/>`;eyes=false;break;
+   case'seal':ears=`<ellipse cx="11" cy="45" rx="7" ry="4" transform="rotate(-30 11 45)" fill="${col}" stroke="${dk}" stroke-width="2"/><ellipse cx="49" cy="45" rx="7" ry="4" transform="rotate(30 49 45)" fill="${col}" stroke="${dk}" stroke-width="2"/>`;extra=`<ellipse cx="26.5" cy="42" rx="4" ry="3" fill="rgba(255,255,255,.55)"/><ellipse cx="33.5" cy="42" rx="4" ry="3" fill="rgba(255,255,255,.55)"/><ellipse cx="30" cy="39.5" rx="2.3" ry="1.7" fill="#2b1530"/>`;break;
+   case'penguin':ears=`<ellipse cx="10" cy="40" rx="4" ry="9" transform="rotate(20 10 40)" fill="${col}" stroke="${dk}" stroke-width="2"/><ellipse cx="50" cy="40" rx="4" ry="9" transform="rotate(-20 50 40)" fill="${col}" stroke="${dk}" stroke-width="2"/>`;front=`<ellipse cx="30" cy="39" rx="14" ry="12" fill="#fffaf2"/>`;extra=`<polygon points="26.5,40 33.5,40 30,44.5" fill="#ff9a3c"/>`;break;
+   case'octo':ears=[14,22,30,38,46].map(x=>`<ellipse cx="${x}" cy="51" rx="4.2" ry="6" fill="${col}" stroke="${dk}" stroke-width="2"/>`).join('');front=`<circle cx="38" cy="26" r="2.2" fill="rgba(255,255,255,.45)"/><circle cx="43" cy="31" r="1.5" fill="rgba(255,255,255,.45)"/>`;break;
+   case'jelly':ears=`<path d="M18 41 q-3 6 0 12 M26 41 q3 6 0 13 M34 41 q-3 6 0 13 M42 41 q3 6 0 12" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round"/>`;body=`<path d="M9 40 Q9 13 30 13 Q51 13 51 40 Q46 44 41 40 Q36 44 30 40 Q24 44 19 40 Q14 44 9 40Z" fill="${col}" fill-opacity=".9" stroke="${dk}" stroke-width="2"/>`;break;
+   case'whale':ears=`<path d="M47 38 L58 27 L57 46Z" fill="${col}" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 19 q-4 -8 -9 -6 M28 19 q4 -8 9 -6" stroke="#5aa9ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;front=`<polygon points="40,42 41.5,45 45,45.3 42.4,47.4 43.2,50.8 40,49 36.8,50.8 37.6,47.4 35,45.3 38.5,45" fill="#fff" opacity=".8"/>`;break;
+   case'pig':ears=`<polygon points="15,26 16,13 27,21" fill="${col}" stroke="${dk}" stroke-width="2"/><polygon points="45,26 44,13 33,21" fill="${col}" stroke="${dk}" stroke-width="2"/>`;extra=`<ellipse cx="30" cy="42" rx="6.5" ry="4.5" fill="rgba(255,255,255,.45)" stroke="${dk}"/><circle cx="28" cy="42" r="1.2" fill="#2b1530"/><circle cx="32" cy="42" r="1.2" fill="#2b1530"/>`;break;
+  }
+  body=body||(n.st==='star'
+   ?`<polygon points="30,6 37,22 55,23 41,34 46,52 30,42 14,52 19,34 5,23 23,22" fill="${col}" stroke="#e0a400" stroke-width="2.5" stroke-linejoin="round"/>`
+   :`<ellipse cx="30" cy="37" rx="21" ry="17" fill="${col}" stroke="${dk}" stroke-width="${gold?2.5:2}"/>`);
+  const face=`${eyes?'<circle cx="23" cy="35" r="2.5" fill="#2b1530"/><circle cx="37" cy="35" r="2.5" fill="#2b1530"/>':''}<ellipse cx="18" cy="40" rx="3.5" ry="2" fill="#ff6f9a" opacity=".5"/><ellipse cx="42" cy="40" rx="3.5" ry="2" fill="#ff6f9a" opacity=".5"/>${extra||'<path d="M27 40 q3 3 6 0" stroke="#2b1530" stroke-width="1.8" fill="none" stroke-linecap="round"/>'}`;
+  const fc=col==='#3d4f9e'&&n.st!=='penguin'?face.replaceAll('#2b1530','#fff'):face;
+  return `<svg viewBox="0 0 60 60" aria-hidden="true">${ears}${body}${front}<ellipse cx="22" cy="28" rx="6" ry="3" fill="#fff" opacity=".5"/>${fc}</svg>`;
+}
+
+function roll(bag){
+  let r,x=Math.random();
+  if(bag.gold){x=.75+x*.25}
+  r=bag.r??(x<.75?0:x<.95?1:x<1-.005*(L().hid||1)?2:3);
+  const J=jarOf(S.jar),s=(bag.st&&J.styles.find(y=>y[1]===bag.st))||J.styles[rnd(J.styles.length)];
+  const n={r,c:bag.c??rnd(S.ncol),st:r===3?J.hidden[1]:s[1],name:r===3?J.hidden[0]:s[0],base:r===3?5:s[2]};
+  n.v=mkt(n.st,r);
+  return n;
+}
+
+function initRun(){
+  const T=tableFx();
+  S={lv:Math.min(P.lvMax,S?S.lv:P.lvMax),day:0,stage:0,cash:startCash(),coin0:P.coins,n:2,buffs:[],auto:false,busy:false,inv:[],tot:0,T,table:P.table.filter(Boolean),coupon:0,first:true,jar:P.jars.includes(P.jarSel)?P.jarSel:'candy',lock:[],loot:[],wish:[],boss:'price',dfx:[[],[],['price']],fulls:0,val:0,spent:0,bought:0};
+  applyJar();
+}
+/* 只有地摊一个摊位时也显示选摊位页，让玩家看到后面锁着的摊位和成长路线 */
+const hasPick=()=>true;
+function reset(){initRun();pickLevel()}
+/* 下一个金币目标：先扩 3×3，再开下一级摊位，再升本金 */
+function nextGoal(){
+  if(P.grid===0)return {n:'扩台到 3×3',c:GRID[1].cost};
+  if(canUnl())return {n:`开放「${LV[P.lvMax+1].n}」`,c:LV[P.lvMax+1].unl};
+  if(P.cashLv<C.cashCost.length)return {n:'升级开局本金',c:C.cashCost[P.cashLv]};
+  return null}
+/* 一键清仓：每种款式（被动）只留稀有度最高、带被动的一只，其余全部按卖价卖掉。返回 {sell:[[key,数量]], gain, n} */
+function clearPlan(){
+  const keep={};for(const k of Object.keys(P.inv)){if(!(P.inv[k]>0))continue;const[st,,r]=k.split('|');if(!passive(st,+r))continue;const cur=keep[st];if(!cur||+r>+cur.split('|')[2])keep[st]=k}
+  const kept=new Set(Object.values(keep)),sell=[];let gain=0,n=0;
+  for(const [k,c] of Object.entries(P.inv)){if(!(c>0))continue;const[st,,r]=k.split('|'),m=kept.has(k)?c-1:c;if(m>0){sell.push([k,m]);gain+=sellP(st,+r)*m;n+=m}}
+  return {sell,gain,n}}
+/* 刷金币推荐：通关过的最高摊位，都没通关就是地摊 */
+const farmLv=()=>{let i=0;P.clr.forEach((v,k)=>{if(v)i=k});return i};
+/* 开局页：标题、主视觉、四个入口 */
+function home(){
+  hide();initRun();render();
+  const J=jarOf(S.jar),row=[0,3,4,8,6].map((c,i)=>nie({st:J.styles[i%J.styles.length][1],c,r:0})).join('');
+  const clr=P.clr.filter(Boolean).length;
+  show(`<div class="home"><div class="awn"></div><h1 class="f">捏捏对对碰</h1><p class="sub">摆个小摊，捞珠拆袋，碰出好运</p>
+   <div class="stall"><div class="nies">${row}</div><div class="tbl"></div></div>
+   <div class="hstat"><div><b class="f">${P.coins}</b><small>金币</small></div><div><b class="f">${LV[P.lvMax].n}</b><small>最高摊位（${P.lvMax+1}/${LV.length}）</small></div><div><b class="f">${dex.size}/${dexTotal()}</b><small>图鉴</small></div></div>
+   ${clr?`<p class="sub">已通关 ${clr} 个摊位${canUnl()?` · 可以开放「${LV[P.lvMax+1].n}」了`:''}</p>`:''}
+   <button class="big f" id="hGo">开摊</button>
+   <div class="hbtns"><button id="hShop">仓库 · 上桌</button><button id="hDex">图鉴</button><button id="hHelp">玩法说明</button><button id="hSet">设置</button></div></div>`);
+  $('hGo').onclick=()=>{tone(660);hide();reset()};
+  $('hShop').onclick=()=>openShop(home);
+  $('hSet').onclick=settings;
+  $('hDex').onclick=()=>dexPage();
+  $('hHelp').onclick=helpPage;
+}
+/* 图鉴页：按款式分行、按颜色分列；集齐一个款式的所有颜色可以领金币 */
+const DXRW={candy:300,sea:500,hidden:500};
+function dexPage(jid,selK){
+  jid=jid||S.jar||'candy';const J=jarOf(jid),nc=J.ncol[J.max],reach=J.ncol[Math.min(P.grid,J.max)],cnt=k=>dex.has(k);
+  const fmt=t=>{if(!t)return '更早';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  const marks=e=>[1,2].filter(r=>e&&e.r&1<<r).map(r=>`<i style="background:${RAR[r][3]}" title="开出过${RAR[r][0]}"></i>`).join('');
+  const rw=(key,amt,done)=>P.dexRw.includes(key)?'<span class="dxok">已领</span>':done?`<button class="dxrw" data-rw="${key}" data-amt="${amt}"><i class="coin"></i>领 ${amt}</button>`:`<span class="dxrw0">集齐 +${amt}</span>`;
+  const rows=J.styles.map(([nm,st])=>{const got=[...Array(nc).keys()].filter(c=>cnt(st+'-'+c)).length,p=PASS[st];
+    return `<div class="dxrow"><div class="dxh"><b>${nm}</b><small>${p?p[0]:''} · ${got}/${nc}</small>${rw(jid+':'+st,DXRW[jid]||300,got>=nc)}</div>
+    <div class="dxg" style="grid-template-columns:repeat(${nc},minmax(0,1fr))">${[...Array(nc).keys()].map(c=>{const k=st+'-'+c,e=DX[k];
+      return cnt(k)?`<button class="dxc${k===selK?' sel':''}" data-k="${k}" title="${COLORS[c][0]}${nm}">${nie({st,c,r:0})}<span class="dxm">${marks(e)}</span></button>`
+       :c>=reach?`<div class="dxc lk" title="${COLORS[c][0]}：扩台后才开得出来">锁</div>`:`<div class="dxc sil" title="${COLORS[c][0]}${nm}：还没开出">${nie({st,c:11,r:0})}</div>`}).join('')}</div></div>`}).join('');
+  const [hn,hs]=J.hidden,hk=hs,he=DX[hk];
+  const hid=`<div class="dxrow"><div class="dxh"><b>隐藏款</b><small>${PASS[hs]?PASS[hs][0]:''} · ${cnt(hk)?1:0}/1</small>${rw(jid+':'+hs,DXRW.hidden,cnt(hk))}</div>
+    <div class="dxg" style="grid-template-columns:repeat(${nc},minmax(0,1fr))">${cnt(hk)?`<button class="dxc hid${hk===selK?' sel':''}" data-k="${hk}">${nie({st:hs,c:0,r:3})}</button>`:`<div class="dxc sil hid" title="隐藏款：还没开出">${nie({st:hs,c:11,r:0})}</div>`}</div></div>`;
+  let det='<p class="sub">点已收集的捏捏看详情。蓝点 = 开出过稀有，金点 = 开出过限定。</p>';
+  if(selK&&DX[selK]){const e=DX[selK],[st,c]=selK.split('-'),sty=J.styles.find(x=>x[1]===st),nm=HID[st]?J.hidden[0]:COLORS[+c][0]+sty[0];
+    det=`<div class="dxdet">${nie(HID[st]?{st,c:0,r:3}:{st,c:+c,r:0})}<div><b>${nm}</b><small>第一次开出：${fmt(e.t)} · 开出过 ${e.n?e.n+' 只':'（旧存档没记数）'}</small><small>见过的稀有度：${[0,1,2,3].filter(r=>e.r&1<<r).map(r=>RAR[r][0]).join('、')||'（旧存档没记）'}</small></div></div>`}
+  const tabs=JARS.map(x=>P.jars.includes(x.id)?`<button data-dj="${x.id}" class="${x.id===jid?'on':''}">${x.n||'糖果罐'}</button>`:`<button disabled title="仓库里解锁">${x.n||'糖果罐'} · 未解锁</button>`).join('');
+  const all=J.styles.length*nc+1,have=J.styles.reduce((a,[,st])=>a+[...Array(nc).keys()].filter(c=>cnt(st+'-'+c)).length,0)+(cnt(hk)?1:0);
+  show(`<h2 class="f">图鉴 <small>${dex.size}/${dexTotal()}</small></h2><div class="dxtabs">${tabs}</div>
+   <p class="sub">${J.n||'糖果罐'}：${have}/${all}${reach<nc?` · 还有 ${nc-reach} 种颜色要扩到 ${GRID[J.max===1?1:Math.min(P.grid+1,J.max)].n} 才开得出来`:''}</p>
+   ${det}${rows}${hid}<button class="big f" id="ok">返回首页</button>`,true);
+  $('sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{tone(700);const t=$('sheet').scrollTop;dexPage(jid,b.dataset.k);$('sheet').scrollTop=t});
+  $('sheet').querySelectorAll('[data-dj]').forEach(b=>b.onclick=()=>{tone(600);dexPage(b.dataset.dj)});
+  $('sheet').querySelectorAll('[data-rw]').forEach(b=>b.onclick=()=>{const k=b.dataset.rw;if(P.dexRw.includes(k))return;P.dexRw.push(k);P.coins+=+b.dataset.amt;save();coinUI();[660,880,1100,1320].forEach((f,j)=>later(()=>tone(f),j*90));const t=$('sheet').scrollTop;dexPage(jid,selK);$('sheet').scrollTop=t});
+  $('ok').onclick=home;
+}
+function helpPage(){
+  const q='<span class="unk">？ 还没遇到</span>';
+  const li=(seen,name,desc)=>`<div><span>${seen?name:'？？？'}</span><b>${seen?desc:q}</b></div>`;
+  show(`<h2 class="f">玩法说明</h2>
+   <h3>基本规则</h3><ol class="rules">
+   <li>一局摆 3 天，每天 3 场：小场、中场、Boss 场。每场有目标线，本场价值达线就能结算。</li>
+   <li>每次进货先选买几勺，捞到的大珠子变成袋子，一袋一袋拆。</li>
+   <li>拆到<b>许愿色</b>：直接入库，队列 +1 袋。拆到和格子里<b>同色</b>的：碰中，一起入库，+1 袋。</li>
+   <li>格子满了又碰不掉，这次进货就结束。本金花光还没达线，这一局就结束了。</li>
+   <li>达线后见好就收：30% 的价值转进下一场本金，超额部分换金币。打完 Boss 场选一个 buff。</li>
+   <li>开出来的捏捏无论输赢都入库：可以卖成金币，带被动的可以上桌，让下一局更强。</li></ol>
+   <h3>负面效果</h3><div class="rows">${Object.keys(BOSS).map(k=>li(P.seen['b_'+k],BOSS[k].n,`${BOSS[k].d()}。应对：${COUNTER[k]}`)).join('')}</div>
+   <h3>卡格子物品</h3><div class="rows">${Object.keys(ITEM).map(k=>li(P.seen[k],ITEM[k],TIPS[k][1])).join('')}</div>
+   <h3>buff</h3><div class="rows">${BUFFS.map(b=>li(P.seen['u_'+b.id],b.n,b.d)).join('')}</div>
+   <button class="big f" id="ok">返回首页</button>`,true);
+  $('ok').onclick=home;
+}
+function settings(){
+  const sp=[[1,'正常'],[.6,'快'],[.35,'很快']];
+  show(`<h2 class="f">设置</h2><div class="rows"><div><span>音效</span><b><button id="sMute">${P.mute?'关':'开'}</button></b></div>
+   <div><span>新手提示</span><b><button id="sTip">重新显示</button></b></div>
+   <div><span>动画速度</span><b class="spd">${sp.map(([v,t])=>`<button data-spd="${v}" class="${P.spd===v?'on':''}">${t}</button>`).join('')}</b></div>
+   <div><span>存档</span><b><button id="sReset">清除存档</button></b></div></div>
+   <p class="sub" id="sResetTip" hidden>会清掉金币、摊位、扩台、仓库、上桌和图鉴，从头开始，不能恢复。再点一次按钮确认。</p>
+   <button class="big f" id="ok">返回首页</button>`);
+  $('sTip').onclick=()=>{for(const k of [...Object.keys(TIPS),...Object.keys(BOSS).map(b=>'b_'+b)])if(!ITEM[k]&&!k.startsWith('b_'))delete P.seen[k];save();tone(660);$('sTip').textContent='已重置';$('sTip').disabled=true};
+  $('sMute').onclick=()=>{P.mute=P.mute?0:1;save();tone(660);settings()};
+  $('sheet').querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{P.spd=+b.dataset.spd;save();tone(660);settings()});
+  /* 清除存档：点两次确认；清掉本地存储，并把内存里的存档、图鉴换成全新的，回到首页 */
+  let armR=false;$('sReset').onclick=()=>{if(!armR){armR=true;$('sReset').textContent='再点一次确认清除';$('sResetTip').hidden=false;tone(400);return}
+    try{for(const k of ['nienie-save','nienie-dex','nienie-dex2'])localStorage.removeItem(k)}catch(e){}
+    for(const k of Object.keys(P))delete P[k];Object.assign(P,loadSave());dex.clear();DX={};S=null;coinUI();tone(300);home()};
+  $('ok').onclick=home;
+}
+/* 按珠罐定台面和颜色数：糖果罐最多 3×3 */
+function applyJar(){const J=jarOf(S.jar),gi=Math.min(P.grid,J.max);S.cells=GRID[gi].cells;S.ncol=J.ncol[gi];S.grid=Array(S.cells).fill(null)}
+const seeBlack=()=>has('spy')||S.T.peek>0;
+const L=()=>LV[S.lv];
+const tgtOf=(d,i)=>Math.round(C.targets[d][i]*L().tm/5)*5;
+const tgt=()=>tgtOf(S.day,S.stage);
+const stoneCost=()=>STONE[S.day];
+const canUnl=()=>P.lvMax<LV.length-1&&P.clr[P.lvMax];
+function pickLevel(){
+  render();
+  const jr=P.jars.length>1?`<h3>珠罐</h3><div class="jars">${P.jars.map(id=>{const J=jarOf(id),gi=Math.min(P.grid,J.max);return `<button data-jar="${id}" class="${id===S.jar?'pick':''}"><b class="f">${J.n}</b><small>${GRID[gi].n} · ${J.ncol[gi]} 色 · ${J.d}</small></button>`}).join('')}</div><h3>摊位</h3>`:'';
+  const g=nextGoal(),fl=farmLv();
+  show(`<h2 class="f">${P.jars.length>1?'选珠罐和摊位':'选摊位'}</h2><p>通关一局（打完 3 天）后，花金币开放下一级。限制逐级叠加，金币倍率作用于局内拿到的金币。</p>${g?`<p class="new">下一个目标：${g.n} · ${g.c} 金币${P.coins<g.c?`（还差 ${g.c-P.coins}）`:'（金币够了）'}</p>`:''}${jr}
+   <div class="buffs">${LV.map((l,i)=>i>P.lvMax?(i===P.lvMax+1&&canUnl()?`<button data-unl="${i}" ${P.coins<l.unl?'disabled':''}><b class="f">${i+1} · ${l.n} <span class="vs"><i class="coin"></i>${l.unl} 开放</span></b><small>${l.d}${P.coins<l.unl?`；还差 ${l.unl-P.coins} 金币，去仓库卖货攒一攒`:''}</small></button>`:`<button disabled><b class="f">${i+1} · ${l.n}</b><small>通关「${LV[i-1].n}」后可开放（${l.unl} 金币）</small></button>`)
+     :`<button data-lv="${i}" class="${i===S.lv?'pick':''}"><b class="f">${i+1} · ${l.n} <span class="vs">金币 ×${l.coin}</span>${P.clr[i]?'':` <span class="vs fst">首通 +${l.first}</span>`}${i===fl?' <span class="vs">刷金币推荐</span>':''}</b><small>${l.d}${l.gold>1?`；金珠 ×${l.gold}`:''}${l.hid>1?`；隐藏款 ×${l.hid}`:''}</small></button>`).join('')}</div>`);
+  $('sheet').insertAdjacentHTML('beforeend','<button id="pkBack" style="width:100%;margin-top:12px">‹ 返回首页</button>');$('pkBack').onclick=()=>{tone(500);home()};
+  $('sheet').querySelectorAll('[data-unl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.unl;if(i!==P.lvMax+1||P.coins<LV[i].unl)return;P.coins-=LV[i].unl;P.lvMax=i;S.lv=i;save();coinUI();[660,880,1100,1320].forEach((f,j)=>later(()=>tone(f),j*90));pickLevel()});
+  $('sheet').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.lv=+b.dataset.lv;tone(660);newDay()});
+  $('sheet').querySelectorAll('[data-jar]').forEach(b=>b.onclick=()=>{S.jar=P.jarSel=b.dataset.jar;save();applyJar();tone(600);pickLevel()});
+}
+/* 新的一天：抽今天的 Boss 并提前公布 */
+function newDay(){
+  S.stage=0;S.boss=S.nextBoss||pick(Object.keys(BOSS));S.nextBoss=null;S.fadeC=rnd(S.ncol);
+  const K=Object.keys(BOSS),other=x=>{let k;do k=pick(K);while(k===x);return k};
+  S.dfx=[L().every?[pick(K)]:[],L().every?[pick(K)]:[],L().boss2?[S.boss,other(S.boss)]:[S.boss]];
+  if(S.day>=1&&!P.auto){P.auto=1;save();S.autoNew=true}
+  newStage(true);
+}
+function newStage(dayStart){
+  /* 局内新上桌的捏捏从这一场起生效；开局本金类被动（存钱罐兔）这时补进本金 */
+  if(S.tDirty){S.tDirty=false;const o=S.T.cash;S.T=tableFx();S.table=P.table.filter(Boolean);const d=S.T.cash-o;if(d>0){S.cash+=d;S.tMsg=`存钱罐兔生效 · 本金 +¥${d}`}else S.tMsg='新上桌的捏捏从这一场起生效'}
+  const sub=S.first?0:C.stipend[S.day];S.first=false;S.cash+=sub;
+  const cp=(has('stock')?3:0)+S.T.cp;S.coupon+=cp;
+  const lock=bossIs('shrink')&&!has('room')?[...Array(S.cells).keys()].sort(()=>Math.random()-.5).slice(0,lockN()):[];
+  Object.assign(S,{val:0,spent:0,bought:0,grid:Array(S.cells).fill(null),lock,roomUsed:false,rescued:false,loot:[],bt:null,hit:null,nx2:false,free:S.T.free,best:null,maxC:0,addBags:0,cleared:false,wish:[],rush:false,reachB:false,nb:0});
+  S.n=Math.max(1,Math.min(S.n,maxN()));
+  render();
+  const go=()=>showWish(sub,cp);
+  dayStart?dayIntro(go):go();
+}
+const maxN=()=>{let n=1;while(n<99&&canBuy(n+1))n++;return n};
+
+function render(){
+  $('chips').innerHTML=`<span class="dayn">${L().n} · 第 ${S.day+1}/3 天</span>`+SN.map((t,i)=>`<span class="chip ${i===2?'boss ':''}${i===S.stage?'on':i<S.stage?'ok':''}">${i===2?'B':i+1}</span>`).join('');
+  $('cash').textContent=S.cash;$('val').textContent=S.val;$('tgt').textContent=tgt();
+  $('bar').style.width=Math.min(100,S.val/tgt()*100)+'%';
+  const fx=S.dfx[S.stage];
+  $('boss').className='bossln'+(fx.length?' on':'');$('boss').dataset.info='boss';
+  $('boss').innerHTML=fx.length?`${SN[S.stage]}负面效果 · ${fxDesc(fx)}`:`今日 Boss · <b>${fxNames(S.dfx[2])}</b>（第 3 场生效）`;
+  $('lim').textContent=bossIs('limit')?`· 限购 ${S.bought}/${C.limit[S.day]}`:'';
+  $('cp').textContent=S.coupon?`勺券 ×${S.coupon}`:'';
+  $('meter').classList.toggle('ok',S.cleared);
+  $('wish').innerHTML='许愿色 '+S.wish.map(c=>`<span class="dot" style="background:${COLORS[c][1]}"></span>${COLORS[c][0]}`).join(' ')+(S.buffs.length?' · buff '+S.buffs.map(b=>`<span class="tag" data-info="buff:${b}">${BUFFS.find(x=>x.id===b).n}</span>`).join(' '):'');
+  const bags=S.bt?S.bt.bags:[];
+  $('qn').textContent=bags.length;$('nx').hidden=!S.nx2;
+  $('bags').innerHTML=bags.slice(0,16).map(b=>`<span class="bag ${b.gold?'g':''}${b.black?' k':''}${b.black&&seeBlack()?(b.peek?' ks':' kr'):''}" title="${b.black?(seeBlack()?(b.peek?'黑袋：石头':'黑袋：稀有以上'):'黑袋'):''}"></span>`).join('')+(bags.length>16?'…':'');
+  /* 只剩一格预警：有待消除的格子（碰中 / 许愿 / 腾位 / 救场的 S.hit）时先不判，等消完再看，避免碰之前闪一下红框 */
+  const oc=openCells(),warnI=!S.hit&&oc.length===1&&S.grid.some(Boolean)?oc[0]:-1;
+  if($('rushb'))$('rushb').textContent=`达线 · 自动拆完剩下的 ${bags.length} 袋`;
+  if(warnI>=0&&!P.seen.warn1&&!S.rush){if(S.auto){S.auto=false;log('只剩最后一格，自动连拆先停下了')}tip('warn1')}
+  $('grid').innerHTML=S.grid.map((n,i)=>S.lock.includes(i)?'<div class="cell lock" data-info="lock" aria-label="锁住的格子"></div>':n&&n.stone?`<button class="cell stone" data-stone="${i}" ${S.busy||S.cash<stoneCost()?'disabled':''} aria-label="石头，花 ${stoneCost()} 本金敲掉">${rock()}<span class="pt f">敲 ¥${stoneCost()}</span></button>`:n?`<div ${faded(n.c)?'data-info="fd"':n.fog?'data-info="fg"':n.tape?'data-info="tp"':n.ret?'data-info="rt"':''} class="cell r${n.r}${isWish(n.c)?' w':''}${faded(n.c)?' fd':''}${n.fog?' fg':''}${n.tape?' tp':''}${S.hit&&S.hit.includes(i)?' hit':''}">${nie(n)}${n.r?`<span class="rt" style="background:${RAR[n.r][3]}">${RAR[n.r][0]}</span>`:''}${n.tape?`<span class="tpn">胶带 ${n.tape}</span>`:''}<span class="pt f${n.dbl?' d':''}${n.ret?' rt2':''}">${n.ret?'退 ':''}¥${n.v}${n.dbl?' ×2':''}</span></div>`:`<div class="cell${i===warnI?' warn':''}"${i===warnI?' data-info="warn" aria-label="最后一个空格"':''}></div>`).join('');
+  const nl=S.loot.length;
+  $('loot').innerHTML=nl?(nl>36?`<em>+${nl-36}</em>`:'')+S.loot.slice(-36).map(x=>x.gift?charm(x):nie(x)).join(''):'<em>碰中的捏捏会飞到这里</em>';
+  const p=price(),idle=!S.bt&&!S.busy;
+  S.n=Math.max(1,S.n);
+  $('nb').textContent=S.n;
+  $('pre').innerHTML=[1,2,3,5].map(k=>`<button data-n="${k}" class="${S.n===k?'on':''}" ${!canBuy(k)||!idle?'disabled':''}>${k} 勺</button>`).join('');
+  $('minus').disabled=!idle||S.n<=1;$('plus').disabled=!idle||!canBuy(S.n+1);
+  const u=useCp(S.n);
+  $('buy').textContent=`买 ${S.n} 勺 · ${cost(S.n)}${u?`（用券 ${u}）`:''}`;
+  $('buy').disabled=!idle||!canBuy(S.n);
+  $('open').disabled=S.busy||!S.bt||!bags.length||S.auto||S.rush;
+  $('auto').disabled=!P.auto;
+  $('auto').textContent=P.auto?'自动连拆：'+(S.auto?'开':'关'):'自动连拆：第 2 天解锁';$('auto').classList.toggle('on',S.auto);
+  let go=$('go');
+  if(S.cleared&&idle){if(!go){go=document.createElement('button');go.id='go';go.className='go f';go.onclick=settle;$('btns').appendChild(go)}go.textContent=`见好就收 · 结算${SN[S.stage]}`}
+  else if(go)go.remove();
+  $('dex').textContent=dex.size;$('dexT').textContent=dexTotal();
+  $('grid').style.gridTemplateColumns=`repeat(${S.cells===12?4:3},minmax(0,1fr))`;
+  $('tbl').innerHTML=S.table.length?'本局上桌 '+S.table.map(k=>{const[st,c,r]=k.split('|'),p=passive(st,+r);return `<span class="tag tb" data-info="pass:${st}|${r}" title="${p?p.d:''}">${nie({st,c:+c,r:+r})}${p?p.name:''}</span>`}).join(' '):'';
+  $('shopBtn').disabled=!!S.bt||S.busy;
+}
+const log=t=>$('log').textContent=t;
+function dm(k){const s=document.createElement('span');s.textContent=pick(DM[k]);s.style.top=(5+Math.random()*75)+'%';$('dm').appendChild(s);later(()=>s.remove(),5600)}
+function toast(t){const d=document.createElement('div');d.className='toast f';d.textContent=t;document.querySelector('.stage').appendChild(d);later(()=>d.remove(),1100)}
+
+function slip(type,title,sub){
+  const d=document.createElement('div');d.className='slip f '+type;
+  const to={again:['90px','-170px'],gift:['0px','260px'],x2:['90px','-170px'],blank:['0px','-40px'],ret:['0px','-40px']}[type];
+  d.style.setProperty('--tx',to[0]);d.style.setProperty('--ty',to[1]);
+  d.innerHTML=`<small>纸条</small><b>${title}</b><small>${sub}</small>`;
+  document.querySelector('.stage').appendChild(d);later(()=>d.remove(),1600);
+  tone(type==='blank'?300:1100,.1);
+}
+function charm(x){const col=COLORS[x.c][1];return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="12" r="7" fill="none" stroke="#c9b9a8" stroke-width="3"/><line x1="30" y1="19" x2="30" y2="27" stroke="#c9b9a8" stroke-width="3"/><path d="M30 54 C10 40 12 26 22 26 C27 26 30 31 30 31 C30 31 33 26 38 26 C48 26 50 40 30 54Z" fill="${col}" stroke="rgba(43,21,48,.22)" stroke-width="2"/><ellipse cx="23" cy="33" rx="4" ry="2.4" fill="#fff" opacity=".55"/></svg>`}
+
+function buy(){
+  const n=S.n;if(S.busy||S.bt||!canBuy(n))return;
+  const u=useCp(n),pay=cost(n);
+  S.coupon-=u;S.bought+=n-u;S.cash-=pay;S.spent+=pay;tone(520);
+  let beads=0,big=0,gold=0;
+  for(let i=0;i<n;i++){
+    const nb=C.beads[0]+rnd(C.beads[1]-C.beads[0]+1);
+    let x=Math.random(),b=0;for(const[k,pr]of C.big){if(x<pr){b=k;break}x-=pr}
+    if(has('big')&&Math.random()<.4)b++;
+    beads+=nb;big+=Math.min(b,nb);if(Math.random()<C.gold*L().gold)gold++;
+  }
+  const bags=[...Array(big).fill(0).map(()=>Math.random()<(L().black||0)?{black:1,peek:Math.random()<.3*(S.T.peek>=2?.5:1)}:{}),...Array(gold).fill(0).map(()=>({gold:1}))];
+  if(bags.some(b=>b.black))tip('black');
+  const fb=S.free;S.free=0;for(let i=0;i<fb;i++)bags.push({});
+  if(has('first')&&bags.length)bags[0].c=pick(S.wish);
+  S.bt={bags:[],combo:0,maxC:0,bv:0,n,added:0};S.busy=true;
+  /* 捞珠动画：勺子从珠罐捞一勺倒进碗里；普通珠先落，大珠子和金珠最后落、带高光。买多勺合并成一勺，标 ×n */
+  const spd=P.spd||1,T0=Math.round(560*spd),show=Math.min(beads+gold,48),step=Math.min(60,1500/show)*spd;
+  const sp=$('spoon');sp.innerHTML=`<svg viewBox="0 0 120 60"><rect x="58" y="24" width="60" height="9" rx="4.5" fill="#c98b5a" stroke="#8a5a34" stroke-width="2" transform="rotate(-12 58 28)"/><ellipse cx="34" cy="32" rx="30" ry="18" fill="#e8dccf" stroke="#8a5a34" stroke-width="2.5"/><ellipse cx="34" cy="27" rx="25" ry="10" fill="#cdbba9"/>${[0,1,2,3,4].map(k=>`<circle cx="${18+k*8}" cy="${26+(k%2)*3}" r="${k===2&&(big||gold)?6:4}" fill="${k===2&&gold?'#ffd23f':COLORS[rnd(S.ncol)][1]}"/>`).join('')}</svg>${n>1?`<b class="f">×${n}</b>`:''}`;
+  sp.classList.remove('pour');void sp.offsetWidth;sp.style.animationDuration=Math.round(1000*spd)+'ms';sp.classList.add('pour');
+  const nrm=show-big-gold;
+  $('bowl').innerHTML=Array.from({length:show},(_,i)=>{const cls=i>=show-gold?'gold':i>=nrm?'big':'',d=T0+i*step+(cls?180*spd:0);if(cls)later(()=>tone(cls==='gold'?1320:990,.06),d/spd+400);return `<span class="bead ${cls}${cls?' shine':''}" style="left:${6+Math.random()*86}%;top:${8+Math.random()*60}%;background:${COLORS[rnd(S.ncol)][1]};animation-delay:${d}ms"></span>`}).join('');
+  log(`${n} 勺共捞到 ${beads+gold} 颗珠子，大珠子 ${big} 颗${gold?`，还有 ${gold} 颗金珠！`:''}`);
+  render();
+  later(()=>{
+    S.bt.bags=bags;S.busy=false;
+    if(!bags.length){toast('空勺…');dm('miss');endBatch();return}
+    tone(780);render();if(S.auto)later(openBag,300);
+  },(T0/spd+800+show*step/spd));
+}
+
+/* 加袋递减：同一次进货里多给的袋子越多，再加一袋越难（每多 1 袋 / 勺 ×0.85） */
+function addBag(bt){if(Math.random()<Math.pow(C.dec,bt.added/bt.n)){bt.added++;bt.bags.push({});S.addBags++;return true}return false}
+function openBag(){
+  const bt=S.bt;if(S.busy||!bt||!bt.bags.length)return;
+  /* 起雾：上一袋看不清的捏捏这时显色，格子里有同色的就补碰（+1 袋），碰完接着拆这一袋 */
+  const fi=S.grid.findIndex(m=>m&&m.fog);
+  if(fi>=0){const fm=S.grid[fi];delete fm.fog;
+    const k=S.grid.findIndex((m,i)=>m&&i!==fi&&m.c===fm.c&&!m.tape&&!m.stone&&!m.fog);
+    if(k>=0){S.busy=true;const ok=addBag(bt);if(S.T.pair){S.val+=S.T.pair;S.tot+=S.T.pair;bt.bv+=S.T.pair}
+      S.hit=[fi,k];log(`雾散了：${COLORS[fm.c][0]}${fm.name}和格子里的同色碰中！${ok?'+1 袋':'这勺袋子捞空了，没加上'}`);toast('显色 · 碰！');dm('hit');tone(1320,.15);render();
+      later(()=>{for(const i of S.hit){S.loot.push(S.grid[i]);S.grid[i]=null}S.hit=null;S.busy=false;openBag()},rz(480));return}}
+  const bag=bt.bags.shift();
+  /* 新手保底：第一局小场的第 3 袋必出稀有兔兔（存钱罐兔被动），给小场后的上桌引导用 */
+  S.nb=(S.nb||0)+1;const gr=gRab()&&S.nb===3&&!bag.black&&!bag.gold;
+  if(gr){bag.st='rabbit';bag.r=1;if(bag.c==null){const cs=[...Array(S.ncol).keys()].filter(c=>!S.wish.includes(c)&&!faded(c));bag.c=pick(cs)}}
+  /* 胶带每拆一袋倒数一次 */
+  for(const m of S.grid)if(m&&m.tape){m.tape--;if(!m.tape)delete m.tape}
+  for(const m of S.grid)if(m&&m.fog)delete m.fog;
+  if(bag.black&&bag.peek){openStone(bt,'黑袋里是一块石头');return}
+  if(!bag.gold&&!bag.black&&bag.c==null&&Math.random()<L().stone+(bossIs('rain')?C.rain:0)){openStone(bt,bossIs('rain')?'石头雨：袋子里是一块石头':null);return}
+  const n=roll(bag.black?{gold:1}:bag);
+  const idx=pick(openCells());S.grid[idx]=n;S.busy=true;tone(400+n.r*200);
+  if(S.nx2){n.dbl=1;S.nx2=false}
+  const gv=Math.round(n.v*(n.dbl?2:1)*S.T.mult);
+  S.val+=gv;S.tot+=gv;bt.bv+=gv;S.inv.push(n);if(!S.best||n.v>S.best.v)S.best=n;
+  dexRec(n);
+  stash(n);
+  const fogged=bossIs('fog')&&!has('spy')&&!isWish(n.c);
+  const msg=[`${bag.black?'黑袋开出':'拆出'} ${RAR[n.r][0]} · ${fogged?'看不清颜色的':COLORS[n.c][0]}${n.name} ¥${n.v}${n.dbl?' ×2':''}`];
+  const wish=isWish(n.c),fd=faded(n.c);
+  if(gr){P.seen.gRab=1;save();msg.push('新手保底：稀有兔兔带「存钱罐兔」被动，小场结算后可以上桌');toast('带被动的捏捏！');tone(1100,.12)}
+  if(fd)msg.push('褪色款，碰不了');
+  if(wish&&bossIs('nowish')){msg.push('许愿色，但许愿落空：不加袋，直接入库');tone(300);
+    if(S.T.wishX&&Math.random()<S.T.wishX&&addBag(bt))msg.push('许愿蛙照样 +1 袋')}
+  else if(wish){const ok=addBag(bt);msg.push((S.wish.includes(n.c)?'许愿色！':'喷漆生效，褪色款改算许愿色')+(ok?' +1 袋':'，但这勺袋子捞空了')+(S.wish.includes(n.c)?'，直接入库':''));dm('wish');tone(990);
+    if(S.T.wishX&&Math.random()<S.T.wishX&&addBag(bt))msg.push('许愿蛙再 +1 袋')}
+  if(n.r>=1)dm('rare');
+  if(n.r===3)celebrate(n);
+  let note=0;
+  if(Math.random()<C.note*(has('note2')?2:1)+S.T.note+(has('check')?.1:0)+(has('spy')?.1:0)){tip('note');
+    const y=Math.random();note=1;
+    if(Math.random()<((L().ret||0)+(bossIs('retwave')?C.retWave:0))*(1-S.T.retCut)){
+      if(has('check')){const ok=addBag(bt);msg.push('纸条：退货单，验货员换成再来一袋'+(ok?'':'，但这勺袋子捞空了'));slip(ok?'again':'blank','退货单',ok?'验货员：再来一袋':'验货员：捞空了')}
+      else{tip('ret');S.val-=gv;S.tot-=gv;bt.bv-=gv;n.ret=1;msg.push(`纸条：退货单！这袋 ¥${gv} 不计入本场价值（捏捏照样入库）`);slip('ret','退货单',`-¥${gv}`);dm('blank')}}
+    else if(y<.55){if(addBag(bt)){msg.push('纸条：再来一袋');slip('again','再来一袋','队列 +1')}else{msg.push('纸条：再来一袋，但这勺袋子捞空了');slip('blank','再来一袋','捞空了')}}
+    else if(y<.8){const g=1+rnd(3);S.val+=g;S.tot+=g;bt.bv+=g;S.loot.push({gift:1,v:g,c:rnd(S.ncol)});msg.push(`纸条：赠品小挂件 ¥${g}`);slip('gift','赠品',`小挂件 ¥${g}`)}
+    else if(y<.9){S.nx2=true;msg.push('纸条：下一袋 ×2');slip('x2','下一袋 ×2','价值翻倍')}
+    else{msg.push('纸条：空白…');slip('blank','空白','什么也没写');dm('blank')}
+  }
+  /* 这一袋让本场价值过线：弹「达线！」，剩下的袋子自动快速拆完 */
+  const rc=!S.cleared&&S.val>=tgt();if(rc)reach(bt.bags.length);
+  if(fogged&&!fd)msg.push('起雾：这一袋碰不了，下一袋显色后再看');
+  const j=wish||fd||fogged?-1:S.grid.findIndex((m,k)=>m&&k!==idx&&m.c===n.c&&!m.tape&&!m.stone);
+  if(wish)S.hit=[idx];
+  else if(j>=0){
+    bt.combo++;bt.maxC=Math.max(bt.maxC,bt.combo);const ok=addBag(bt);
+    msg.push((bt.combo>=2?`连碰 ×${bt.combo}！`:'碰中！')+(ok?'+1 袋':'这勺袋子捞空了，没加上'));
+    if(S.T.pair){S.val+=S.T.pair;S.tot+=S.T.pair;bt.bv+=S.T.pair;msg.push(`招财猫 +¥${S.T.pair}`)}
+    S.hit=[idx,j];dm(bt.combo>=3?'combo':'hit');tip('hit');
+  }else{bt.combo=0;if(fogged&&!wish)n.fog=1;
+    if(!wish&&Math.random()<(L().tape||0)){if(has('cut'))msg.push('胶带！剪刀剪掉了');else{const tl=3-S.T.tapeCut;if(tl>0){n.tape=tl;tip('tape');msg.push(`胶带！这只 ${tl} 袋内碰不掉`)}else msg.push('胶带！八爪章鱼撕掉了')}}}
+  const full=!wish&&j<0&&!openCells().length;
+  const rl=full&&relief(),room=!!rl;
+  if(room){msg.push(rl[0]);tone(660,.2)}
+  else if(full&&!S.rush&&canRescue(bt)){S.fulls++;msg.push('满格了！');log(msg.join(' · '));render();askRescue(bt);return}
+  else if(full){S.fulls++;const lost=bt.bags.length;bt.bags=[];bt.full=lost+1;msg.push(`格子满了没得碰，这次进货结束${lost?`，剩下 ${lost} 袋作废`:''}`);if(!rc)toast('满格！');dm('miss');tone(220,.25);if(!S.rush)tip('full')}
+  log(msg.join(' · '));render();
+  later(()=>{
+    if(S.hit){for(const k of S.hit){if(!S.grid[k].stone)S.loot.push(S.grid[k]);S.grid[k]=null}if(!rc)toast(room?rl[1]:wish?'许愿 +1':'碰！');if(!wish&&!room)tone(1320,.15);S.hit=null}
+    else if(full)S.grid=Array(S.cells).fill(null);
+    S.busy=false;
+    if(!bt.bags.length){endBatch();return}
+    render();if((S.auto||S.rush)&&!S.celeb)later(openBag,S.rush?110:260);
+  },rz((j>=0||wish?480:full?900:320)+(note?260:0))+(rc?1200:0));
+}
+
+/* 满格救场：每场 1 次，花本金腾出 3 格、继续拆剩下的袋子；第一次免费（以后可改成看广告） */
+const rescueCost=()=>P.seen.rescueFree?C.rescue[S.day]:0;
+const canRescue=bt=>bt.bags.length>0&&!S.rescued&&S.cash>=rescueCost();
+function askRescue(bt){
+  const was=S.auto;S.auto=false;const c=rescueCost(),n=bt.bags.length;tone(220,.25);dm('miss');
+  show(`<h2 class="f">满格了！</h2><p>格子里没有能碰的了。队列里还剩 <b>${n} 袋</b>。</p>
+   <div class="rows"><div><span>救场</span><b>腾出 3 格，接着拆这 ${n} 袋</b></div><div><span>放弃</span><b>这 ${n} 袋作废，整盘入库换空台</b></div></div>
+   <p class="sub">每场只能救一次。本金 ¥${S.cash}${c?` · 救场后剩 ¥${S.cash-c}`:''}</p>
+   <button class="big f" id="rsYes">${c?`花 ¥${c} 本金救场`:'救场 · 本次免费'}</button>
+   <button id="rsNo" style="width:100%;margin-top:10px">放弃这 ${n} 袋</button>`);
+  $('rsYes').onclick=()=>{hide();S.rescued=true;if(c){S.cash-=c;S.spent+=c}else{P.seen.rescueFree=1;save()}
+    S.hit=S.grid.map((x,i)=>x?i:-1).filter(i=>i>=0).sort(()=>Math.random()-.5).slice(0,3);
+    log(`救场！${c?`花 ¥${c} 本金，`:'（本次免费）'}腾出 3 格，进货继续`);toast('救场！');tone(880,.15);render();
+    later(()=>{for(const k of S.hit){if(!S.grid[k].stone)S.loot.push(S.grid[k]);S.grid[k]=null}S.hit=null;S.auto=was;goOn(bt)},480)};
+  $('rsNo').onclick=()=>{hide();const lost=bt.bags.length;bt.bags=[];bt.full=lost+1;log(`格子满了，这次进货结束，剩下 ${lost} 袋作废`);toast('满格！');tone(220,.25);tip('full');render();
+    later(()=>{S.grid=Array(S.cells).fill(null);S.auto=was;goOn(bt)},900)};
+}
+/* 石头：占 1 格、不能碰、算进满格；花本金敲掉，敲碎开出原石 */
+function rock(){return `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 44 L14 26 L26 14 L42 16 L52 30 L50 46 L34 52 L18 51Z" fill="#9c948c" stroke="#6f6760" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 14 L30 30 L52 30 M30 30 L18 51 M30 30 L34 52" stroke="#857d75" stroke-width="2" fill="none"/><ellipse cx="22" cy="26" rx="5" ry="2.5" fill="#fff" opacity=".35"/></svg>`}
+/* 拆袋以外的过线（连碰加成、敲石头的原石挂件）：同样弹达线，再问见好就收 */
+function chk(){if(!S.cleared&&S.val>=tgt()){reach(0);return true}return false}
+function gem(){
+  if(Math.random()<.6){const g=(2+rnd(4))*(S.day+1);S.val+=g;S.tot+=g;if(S.bt)S.bt.bv+=g;S.loot.push({gift:1,v:g,c:rnd(S.ncol)});return `原石里是小挂件 ¥${g}`}
+  const k=Math.round((2+rnd(4))*L().coin);P.coins+=k;save();coinUI();return `原石里有 ${k} 金币`}
+/* 满格时的解围：清洁海豹先清石头，其次腾位 buff。返回 [日志, 提示] 或 null */
+function relief(){
+  const st=S.grid.map((x,i)=>x&&x.stone?i:-1).filter(i=>i>=0);
+  if(S.T.clean&&st.length){S.hit=st.slice(0,S.T.clean);return [`满格！清洁海豹清掉 ${S.hit.length} 块石头，进货继续`,'清洁！']}
+  if(has('room')&&!S.roomUsed){S.roomUsed=true;S.hit=S.grid.map((x,i)=>x?i:-1).filter(i=>i>=0).sort(()=>Math.random()-.5).slice(0,3);return ['满格！腾位生效，清掉 3 格，进货继续','腾位！']}
+  return null}
+function goOn(bt){S.busy=false;if(!bt.bags.length){endBatch();return}render();if((S.auto||S.rush)&&!S.celeb)later(openBag,S.rush?110:260)}
+/* 达线后的加速拆袋：各段延时缩短到 45% */
+const rz=ms=>Math.round(S.rush?ms*.45:ms);
+function reach(left){
+  S.cleared=true;S.reachB=true;S.rush=left>0;P.seen.clear=1;save();
+  const st=document.querySelector('.stage');
+  const d=document.createElement('div');d.className='reach f';d.innerHTML=`<b>达线！</b>${left?`<small>剩下 ${left} 袋自动拆完</small>`:''}`;
+  st.appendChild(d);later(()=>d.remove(),1800);
+  if(S.rush&&!$('rushb'))st.insertAdjacentHTML('beforeend','<div id="rushb" class="rushb f"></div>');
+  for(let i=0;i<36;i++)confetti();[784,988,1175,1568].forEach((f,i)=>later(()=>tone(f,.15),i*90));dm('combo');
+}
+/* 达线那一批拆完后：见好就收还是继续进货 */
+function askGo(){
+  if(S.celeb){later(askGo,400);return}
+  const t=tgt(),carry=Math.round(S.val*(C.carry+S.T.carry)),coins=Math.round(Math.max(0,S.val-t)*.1*L().coin),can=canBuy(1);
+  show(`<h2 class="f">${SN[S.stage]}达线！</h2><p>本场价值 ¥${S.val} · 目标 ¥${t}${S.val>t?` · 超出 ¥${S.val-t}`:''}</p>
+   <div class="rows"><div><span>现在结算 · 转入下一场本金</span><b>+¥${carry}</b></div><div><span>现在结算 · 超额奖励金币</span><b>${coins}</b></div><div><span>手上本金（留到下一场）</span><b>¥${S.cash}</b></div></div>
+   <p class="sub">继续进货能把价值做得更高，超出越多金币越多；但花掉的本金拿不回来，满格也会让那一批提前结束。</p>
+   <button class="big f" id="gYes">见好就收 · 结算${SN[S.stage]}</button>
+   <button id="gNo" style="width:100%;margin-top:10px" ${can?'':'disabled'}>${can?'继续进货':'本金不够再买一勺了'}</button>`);
+  $('gYes').onclick=()=>{tone(660);settle()};
+  $('gNo').onclick=()=>{hide();tone(600);render();log('继续进货：随时可以点「见好就收」结算')};
+}
+function openStone(bt,why){
+  tip('stone');
+  S.busy=true;tone(160,.2);
+  if(has('hammer')){const m=gem(),rc=!S.cleared&&S.val>=tgt();if(rc)reach(bt.bags.length);log(`${why||'拆出一块石头'} · 锤子直接敲碎 · ${m}`);if(!rc)toast('锤子！');render();later(()=>goOn(bt),rz(560)+(rc?1200:0));return}
+  const idx=pick(openCells());S.grid[idx]={stone:1};
+  const msg=[`${why||'拆出一块石头'}，占住 1 格（点它花 ¥${stoneCost()} 敲掉）`];
+  const full=!openCells().length,rl=full&&relief(),room=!!rl;
+  if(room){msg.push(rl[0]);toast(rl[1])}
+  else if(full&&!S.rush&&canRescue(bt)){S.fulls++;msg.push('满格了！');log(msg.join(' · '));render();askRescue(bt);return}
+  else if(full){S.fulls++;const lost=bt.bags.length;bt.bags=[];bt.full=lost+1;msg.push(`格子满了，这次进货结束${lost?`，剩下 ${lost} 袋作废`:''}`);toast('满格！');dm('miss');tone(220,.25);if(!S.rush)tip('full')}
+  else toast('石头');
+  log(msg.join(' · '));render();
+  later(()=>{
+    if(S.hit){for(const k of S.hit){if(!S.grid[k].stone)S.loot.push(S.grid[k]);S.grid[k]=null}S.hit=null}
+    else if(full)S.grid=Array(S.cells).fill(null);
+    goOn(bt)},rz(full?900:520));
+}
+function smash(i){
+  const c=stoneCost();if(S.busy||!S.grid[i]||!S.grid[i].stone||S.cash<c)return;
+  S.cash-=c;S.spent+=c;S.grid[i]=null;tone(900,.06);later(()=>tone(1200,.1),70);
+  const m=gem();log(`花 ¥${c} 敲碎石头 · ${m}`);toast('敲碎！');
+  if(!S.bt&&chk())later(askGo,1400);
+  if(!canBuy(S.n))S.n=maxN();
+  render();
+  if(!S.bt&&!S.cleared&&!canBuy(1))later(over,1200);
+}
+
+function endBatch(){
+  const bt=S.bt;S.bt=null;
+  const mult=has('combo')&&bt.maxC>=3?1.5:1;
+  const add=Math.round(bt.bv*(mult-1));
+  S.val+=add;S.tot+=add;S.maxC=Math.max(S.maxC,bt.maxC);
+  later(()=>toast(`+¥${bt.bv+add}`),200);
+  log(`这批开出 ¥${bt.bv+add}${mult>1?`（×${mult}）`:''} · `+(bt.full?`满格结束${bt.full>1?`，作废 ${bt.full-1} 袋`:''}，整盘入库换空台`:'格子里的捏捏留着，下一批接着碰'));
+  const late=chk(),nw=S.reachB;S.reachB=false;S.rush=false;if($('rushb'))$('rushb').remove();
+  if(!canBuy(S.n))S.n=maxN();
+  render();
+  if(nw)later(askGo,late?1500:500);
+  else if(!S.cleared&&!canBuy(1))later(over,1200);
+}
+
+/* ---------- 局外：存档、市场、仓库 ---------- */
+function loadSave(){let o=null;try{o=JSON.parse(localStorage.getItem('nienie-save')||'null')}catch(e){}if(!o||o.v!==1)o={v:1,coins:0,inv:{},sold:0};return Object.assign({slots:1,table:[],cashLv:0,auto:0,lvMax:0,clr:[],grid:0,jars:['candy'],jarSel:'candy',mute:0,spd:1,dexRw:[],seen:{}},o)}
+function save(){try{localStorage.setItem('nienie-save',JSON.stringify(P))}catch(e){}}
+const P=loadSave();
+function hash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
+function dayKey(off=0){const d=new Date();d.setDate(d.getDate()-off);return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+const dayF=(st,off=0)=>.8+.5*hash(dayKey(off)+'|'+st);
+const baseOf=st=>HID[st]?5:ALLST.find(s=>s[1]===st)[2];
+const nameOf=st=>HID[st]||ALLST.find(s=>s[1]===st)[0];
+const mkt=(st,r,off=0)=>Math.max(1,Math.round(baseOf(st)*RAR[r][1]*dayF(st,off)));
+const sellP=(st,r)=>Math.max(1,Math.floor(mkt(st,r)*C.sell));
+const weekN=(k,r)=>{const w=Math.floor((Date.now()/864e5+3)/7);const h=hash(w+'|'+k);return r===3?3+Math.floor(h*12):r===2?40+Math.floor(h*160):0};
+const keyOf=n=>`${n.st}|${n.c}|${n.r}`;
+function stash(n){const k=keyOf(n);P.inv[k]=(P.inv[k]||0)+1;save();coinUI()}
+function coinUI(){$('coins').textContent=P.coins;$('stock').textContent=Object.values(P.inv).reduce((a,b)=>a+b,0)}
+
+/* 上桌被动：稀有弱、限定强，隐藏款星星猫最强。数值都是占位 */
+const pc=v=>Math.round(v*100)+'%';
+const PASS={
+ cat:['招财猫','pair',[0,2,5],v=>`每次碰中额外 +¥${v}`],
+ rabbit:['存钱罐兔','cash',[0,10,25],v=>`开局本金 +${v}`],
+ bear:['抱抱熊','free',[0,1,2],v=>`每场第一次进货多送 ${v} 袋`],
+ duck:['幸运鸭','note',[0,.05,.12],v=>`纸条出现率 +${pc(v)}`],
+ frog:['许愿蛙','wishX',[0,.25,.6],v=>`拆到许愿色时 ${pc(v)} 概率再 +1 袋（许愿落空时也有效）`],
+ pig:['储蓄猪','carry',[0,.1,.2],v=>`达线转本金比例 +${pc(v)}`],
+ star:['星星猫','mult',[0,0,0,1.25],v=>`本局所有捏捏价值 ×${v}`],
+ seal:['清洁海豹','clean',[0,1,2],v=>`满格时先清掉 ${v} 块石头，进货继续`],
+ penguin:['验货企鹅','retCut',[0,.5,1],v=>v>=1?'退货单不再出现':`退货单出现率 -${pc(v)}`],
+ octo:['八爪章鱼','tapeCut',[0,1,2],v=>`胶带少粘 ${v} 袋`],
+ jelly:['透明水母','peek',[0,1,2],v=>v>=2?'黑袋提前显示内容，开出石头的概率减半':'黑袋提前显示内容'],
+ whale:['星星鲸','cp',[0,0,0,2],v=>`每场开摊送 ${v} 张勺券`]};
+function passive(st,r){const p=PASS[st];const v=p&&p[2][r];return v?{name:p[0],k:p[1],v,d:p[3](v)}:null}
+function tableFx(){const T={pair:0,cash:0,free:0,note:0,wishX:0,carry:0,mult:1,clean:0,retCut:0,tapeCut:0,peek:0,cp:0};for(const k of P.table){if(!k)continue;const[st,,r]=k.split('|');const p=passive(st,+r);if(!p)continue;if(p.k==='mult')T.mult*=p.v;else T[p.k]+=p.v}return T}
+const startCash=()=>C.cash0+C.cashStep*P.cashLv+tableFx().cash;
+const dexTotal=()=>P.jars.reduce((a,id)=>{const J=jarOf(id);return a+J.styles.length*J.ncol[J.max]+1},0);
+const label=k=>{const[st,c,r]=k.split('|');return `${COLORS[+c][0]}${nameOf(st)}`};
+
+/* inRun：局内打开（对局中的仓库按钮、小场后的上桌引导）。局内可以往空位上桌，从下一场起生效；桌上的不能下桌 */
+function openShop(after,inRun,onlyPs){
+  S.auto=false;render();
+  /* 库存列表翻页：每页 8 只，可按类别筛 */
+  const PER=8;let pg=0,arm=false;const F={c:'',st:'',r:'',ps:!!onlyPs};
+  const pass=(x,skip)=>(skip==='c'||F.c===''||x.c===+F.c)&&(skip==='st'||F.st===''||x.st===F.st)&&(skip==='r'||F.r===''||x.r===+F.r)&&(skip==='ps'||!F.ps||x.p);
+  const draw=()=>{
+    const allItems=Object.entries(P.inv).filter(([,n])=>n>0).map(([k,n])=>{const [st,c,r]=k.split('|');return {k,st,c:+c,r:+r,n,p:passive(st,+r)}})
+      .sort((a,b)=>b.r-a.r||mkt(b.st,b.r)-mkt(a.st,a.r)||a.c-b.c);
+    const items=allItems.filter(x=>pass(x)),pages=Math.max(1,Math.ceil(items.length/PER));pg=Math.min(pg,pages-1);
+    const pager=pages>1?`<div class="pager"><button data-pg="${pg-1}" ${pg?'':'disabled'}>‹ 上一页</button><span>第 ${pg+1}/${pages} 页</span><button data-pg="${pg+1}" ${pg<pages-1?'':'disabled'}>下一页 ›</button></div>`:'';
+    const total=allItems.reduce((a,x)=>a+mkt(x.st,x.r)*x.n,0),cnt=allItems.reduce((a,x)=>a+x.n,0);
+    const dups=allItems.filter(x=>x.r===0&&x.n>1),dupGain=dups.reduce((a,x)=>a+sellP(x.st,0)*(x.n-1),0);
+    const tick=P.jars.flatMap(id=>{const J=jarOf(id);return [...J.styles.map(s=>s[1]),J.hidden[1]]}).map(st=>{const f=dayF(st),y=dayF(st,1),ch=Math.round((f/y-1)*100);return `<span>${nameOf(st)} ×${f.toFixed(2)} <i class="${ch>=0?'up':'dn'}">${ch>=0?'↑':'↓'}${Math.abs(ch)}%</i></span>`}).join('');
+    const free=[...Array(P.slots).keys()].some(i=>!P.table[i]);
+    const slots=[0,1,2].map(i=>{
+      if(i>=P.slots){const c=C.slotCost[i];return `<div class="slot lock"><b>第 ${i+1} 格</b><small>未解锁</small><button data-unlock="${i}" ${P.coins<c||i!==P.slots?'disabled':''}><i class="coin"></i>${c} 解锁</button></div>`}
+      const k=P.table[i];if(!k)return `<div class="slot"><b>空位</b><small>在下面挑带被动的捏捏上桌</small></div>`;
+      const[st,c,r]=k.split('|'),p=passive(st,+r);
+      return `<div class="slot on">${nie({st,c:+c,r:+r})}<b>${p.name}</b><small>${p.d}</small>${inRun?'<small>局内不能下桌</small>':`<button data-off="${i}">下桌</button>`}</div>`}).join('');
+    const lv=P.cashLv,max=C.cashCost.length,cost=C.cashCost[lv];
+    show(`<div class="sum"><h2 class="f">仓库 · 上桌</h2><b class="f coinbig"><i class="coin"></i>${P.coins}</b></div>
+     <h3>上桌 <small>${inRun?'局内放上桌从下一场起生效，局内不能下桌':'带被动的捏捏放上来，每局都生效，直到下桌'}</small></h3><div class="slots">${slots}</div>
+     <h3>升级</h3><div class="it upg"><div class="lvl f">Lv${lv}</div><div><b>开局本金 ¥${C.cash0+C.cashStep*lv}${lv<max?` → ¥${C.cash0+C.cashStep*(lv+1)}`:''}</b><small>${lv<max?`每级 +${C.cashStep}，共 ${max} 级`:'已满级'}${tableFx().cash?` · 上桌另加 ${tableFx().cash}`:''}</small></div>
+       ${lv<max?`<button id="upCash" ${P.coins<cost?'disabled':''}><i class="coin"></i>${cost}</button>`:''}</div>
+     ${(()=>{const g=GRID[P.grid],nx=GRID[P.grid+1],need=nx&&nx.jar&&!P.jars.includes(nx.jar);
+       const sm=!nx?'已经是最大台面':nx.jar?`格子 ${g.cells} → ${nx.cells}，只对海洋罐生效（14 色才不会永远不满格）${need?' · 需要先解锁海洋罐':''} · 下一局生效`:`格子 ${g.cells} → ${nx.cells}，糖果罐同时进货多 3 种颜色（9 → 12 色）· 下一局生效`;
+       return `<div class="it upg"><div class="lvl f">${g.n}</div><div><b>扩台${nx?`：${g.n} → ${nx.n}`:`：已扩到 ${g.n}`}</b><small>${sm}</small></div>
+       ${nx?`<button id="upGrid" ${P.coins<nx.cost||need?'disabled':''}><i class="coin"></i>${nx.cost}</button>`:''}</div>`})()}
+     <h3>珠罐 <small>开局时选用哪个珠罐</small></h3>${JARS.filter(J=>J.cost).map(J=>{const own=P.jars.includes(J.id),lock=P.grid<1;return `<div class="it upg"><div class="lvl f jar">${nie({st:J.styles[0][1],c:12,r:0})}</div><div><b>${J.n}${own?' · 已解锁':''}</b><small>${J.d}：${J.styles.map(s=>s[0]).join('、')}，隐藏款${J.hidden[0]}${!own&&lock?' · 需要先扩到 3×3':''}</small></div>${own?'':`<button data-jarbuy="${J.id}" ${P.coins<J.cost||lock?'disabled':''}><i class="coin"></i>${J.cost}</button>`}</div>`}).join('')}
+     <h3>市场</h3><p>今日行情（每天刷新，和昨天比）· 卖给系统按市场价的 ${Math.round(C.sell*100)}%</p><div class="tick">${tick}</div>
+     <div class="sum"><span>库存 ${cnt} 只 · 总市值 ¥${total}</span><button id="dup" ${dups.length?'':'disabled'}>一键卖出重复普通款${dups.length?` · +${dupGain}`:''}</button></div>
+     ${(()=>{const cp=clearPlan();return `<div class="sum"><span>每种被动留最好的一只${cp.n?`，卖 ${cp.n} 只`:''}</span><button id="clr" class="${arm?'on':''}" ${cp.n?'':'disabled'}>${!cp.n?'没有可清的':arm?`再点一次确认 · +${cp.gain}`:`一键清仓 · +${cp.gain}`}</button></div>`})()}
+     <div class="flt" id="invTop">${(()=>{
+       const n=(k,f)=>allItems.filter(x=>pass(x,k)&&f(x)).reduce((a,x)=>a+x.n,0);
+       const sel=(k,label,opts)=>`<select data-f="${k}" aria-label="按${label}筛选" class="${F[k]!==''?'on':''}"><option value="">${label}：全部</option>${opts.filter(o=>o[2]>0||String(o[0])===F[k]).map(([v,t,c])=>`<option value="${v}" ${String(v)===F[k]?'selected':''}>${t}（${c}）</option>`).join('')}</select>`;
+       const ord=[...ALLST.map(x=>x[1]),'star','whale'],sts=[...new Set(allItems.map(x=>x.st))].sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+       return sel('c','颜色',COLORS.map((c,i)=>[i,c[0],n('c',x=>x.c===i)]))+sel('st','动物',sts.map(st=>[st,nameOf(st),n('st',x=>x.st===st)]))+sel('r','稀有度',RAR.map((r,i)=>[i,r[0],n('r',x=>x.r===i)]))
+        +`<button data-fps class="${F.ps?'on':''}">有被动（${n('ps',x=>x.p)}）</button>`+(F.c!==''||F.st!==''||F.r!==''||F.ps?`<button data-fclr>清除筛选</button>`:'')})()}</div>
+     <p class="sub fltn">${items.length===allItems.length?'':`筛出 ${items.reduce((a,x)=>a+x.n,0)} 只`}</p>${pager}
+     <div class="inv">${items.length?items.slice(pg*PER,pg*PER+PER).map(x=>{const m=mkt(x.st,x.r),y=mkt(x.st,x.r,1),wn=weekN(x.k,x.r);return `<div class="it">${nie({st:x.st,c:x.c,r:x.r})}
+       <div><b>${x.r?`<span class="rtag" style="background:${RAR[x.r][3]}">${RAR[x.r][0]}</span> `:''}${COLORS[x.c][0]}${nameOf(x.st)} <span class="n">×${x.n}</span></b>
+       ${x.p?`<small class="ps">被动 · ${x.p.name}：${x.p.d}</small>`:''}
+       <small>市场价 ¥${m} <i class="${m>=y?'up':'dn'}">${m>y?'↑':m<y?'↓':'—'}</i>${wn?` · 本周全服开出 ${wn} 人`:''}</small></div>
+       <div class="acts">${x.p?`<button class="sit" data-on="${x.k}" ${free?'':'disabled'}>上桌</button>`:''}<button data-k="${x.k}">卖 +${sellP(x.st,x.r)}</button></div></div>`}).join(''):(allItems.length?'<p class="empty">这一类还没有捏捏。</p>':'<p class="empty">仓库还是空的，去摆一局吧。开出来的捏捏无论输赢都会存到这里。</p>')}</div>${pager}
+     <button class="big f" id="back">回摊位</button>`,true);
+    const Q=sel=>$('sheet').querySelectorAll(sel);
+    const keepScroll=fn=>()=>{const t=$('sheet').scrollTop;fn();save();coinUI();draw();$('sheet').scrollTop=t};
+    Q('[data-k]').forEach(b=>b.onclick=keepScroll(()=>{const k=b.dataset.k,[st,,r]=k.split('|');P.inv[k]--;if(!P.inv[k])delete P.inv[k];const g=sellP(st,+r);P.coins+=g;P.sold+=g;tone(880)}));
+    Q('[data-on]').forEach(b=>b.onclick=keepScroll(()=>{const k=b.dataset.on,i=[...Array(P.slots).keys()].find(i=>!P.table[i]);if(i==null)return;P.table[i]=k;P.inv[k]--;if(!P.inv[k])delete P.inv[k];if(inRun)S.tDirty=true;[523,784].forEach((f,j)=>later(()=>tone(f),j*90))}));
+    Q('[data-off]').forEach(b=>b.onclick=keepScroll(()=>{const i=+b.dataset.off,k=P.table[i];P.table[i]=null;P.inv[k]=(P.inv[k]||0)+1;tone(400)}));
+    Q('[data-unlock]').forEach(b=>b.onclick=keepScroll(()=>{const i=+b.dataset.unlock,c=C.slotCost[i];if(P.coins<c||i!==P.slots)return;P.coins-=c;P.slots++;[660,880,1100].forEach((f,j)=>later(()=>tone(f),j*90))}));
+    Q('[data-jarbuy]').forEach(b=>b.onclick=keepScroll(()=>{const J=jarOf(b.dataset.jarbuy);if(P.jars.includes(J.id)||P.coins<J.cost||P.grid<1)return;P.coins-=J.cost;P.jars.push(J.id);P.jarSel=J.id;[523,659,784,1047].forEach((f,j)=>later(()=>tone(f),j*90))}));
+    if($('upGrid'))$('upGrid').onclick=keepScroll(()=>{const nx=GRID[P.grid+1];if(!nx||P.coins<nx.cost||(nx.jar&&!P.jars.includes(nx.jar)))return;P.coins-=nx.cost;P.grid++;[660,880,1100,1320].forEach((f,j)=>later(()=>tone(f),j*90))});
+    if($('upCash'))$('upCash').onclick=keepScroll(()=>{if(P.coins<cost)return;P.coins-=cost;P.cashLv++;[660,880,1100].forEach((f,j)=>later(()=>tone(f),j*90))});
+    $('clr').onclick=()=>{if(!arm){arm=true;tone(600);const t=$('sheet').scrollTop;draw();$('sheet').scrollTop=t;return}arm=false;keepScroll(()=>{const cp=clearPlan();for(const [k,m] of cp.sell){P.inv[k]-=m;if(!P.inv[k])delete P.inv[k]}P.coins+=cp.gain;P.sold+=cp.gain;[660,880,1100,1320].forEach((f,i)=>later(()=>tone(f),i*90))})()};
+    $('dup').onclick=keepScroll(()=>{for(const x of dups)P.inv[x.k]=1;P.coins+=dupGain;P.sold+=dupGain;[660,880,1100].forEach((f,i)=>later(()=>tone(f),i*90))});
+    const toTop=()=>{const el=$('invTop'),sh=$('sheet');if(el)sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-12};
+    Q('[data-pg]').forEach(b=>b.onclick=()=>{pg=+b.dataset.pg;tone(600);draw();toTop()});
+    Q('[data-f]').forEach(b=>b.onchange=()=>{F[b.dataset.f]=b.value;pg=0;tone(600);draw();toTop()});
+    Q('[data-fps]').forEach(b=>b.onclick=()=>{F.ps=!F.ps;pg=0;tone(600);draw();toTop()});
+    Q('[data-fclr]').forEach(b=>b.onclick=()=>{Object.assign(F,{c:'',st:'',r:'',ps:false});pg=0;tone(600);draw();toTop()});
+    $('back').onclick=()=>{hide();coinUI();after&&after()};
+  };
+  draw();
+}
+
+function show(html,wide){$('sheet').innerHTML=html;$('sheet').classList.toggle('wide',!!wide);$('modal').classList.add('on');$('sheet').scrollTop=0}
+function hide(){$('modal').classList.remove('on')}
+
+function dayIntro(next){
+  show(`<h2 class="f">第 ${S.day+1} 天</h2><p>${S.day?'新的一天，目标线更高了':'今天摆三场，第三场是 Boss 场'}</p>
+   <div class="rows">${SN.map((n,i)=>`<div${i===2?' class="bossrow"':''}><span>${n}</span><b>目标 ¥${tgtOf(S.day,i)}${i<2&&S.dfx[i].length?` · ${fxNames(S.dfx[i])}`:''}</b></div>`).join('')}</div>
+   <div class="bosscard"><small>今日 Boss 负面效果（提前公布）</small><b class="f">${fxNames(S.dfx[2])}</b><span>${S.dfx[2].map(k=>BOSS[k].d()).join('；')}</span></div>
+   ${L().every?`<p>${L().n}：小场、中场也各带 1 个负面效果（见上面每场后面）${L().boss2?'，Boss 场有 2 个':''}。</p>`:''}
+   ${Object.keys(ITEM).some(k=>L()[k])?`<p>${L().n}：会出现${Object.keys(ITEM).filter(k=>L()[k]).map(k=>ITEM[k]).join('、')}。今天敲一块石头 ¥${stoneCost()}。</p>`:''}${S.day===0&&S.cells<9?`<p>现在是 2×3 小台、9 种颜色，满格来得快。仓库里花 ${GRID[1].cost} 金币可以扩到 3×3。</p>`:''}<p>${S.day?'昨天 Boss 后选 buff 时已经预告了它。':'buff 只在打完 Boss 场后选，每天一个。'}${S.day?`每场开摊补贴 ¥${C.stipend[S.day]}。`:''}</p>
+   ${S.autoNew?'<p class="new">自动连拆已解锁！可以在按钮区打开。以后每天的小场也可以跳过，换 1 张勺券。</p>':''}
+   <button class="big f" id="ok">开始第 ${S.day+1} 天</button>
+   ${S.day===0?`<button id="reBack" style="width:100%;margin-top:10px">‹ ${hasPick()?`返回重新选择${P.jars.length>1?'珠罐和摊位':'摊位'}`:'返回首页'}</button>`:''}`);
+  S.autoNew=false;
+  $('ok').onclick=()=>{tone(660);next()};
+  if($('reBack'))$('reBack').onclick=()=>{tone(500);if(hasPick()){initRun();pickLevel()}else home()};
+}
+function showWish(sub,cp){
+  tip('wish');if(sub)tip('sub');if(cp)tip('cp');
+  const need=has('wish2')?2:1;let sel=[];const tm=S.tMsg;S.tMsg=null;
+  const ban=bossIs('fade')?S.fadeC:-1;
+  const draw=()=>{show(`<h2 class="f">第 ${S.day+1} 天 · ${SN[S.stage]} · 选许愿色</h2><p>拆到许愿色队列 +1 袋，它不进格子、直接入库。目标线 ¥${tgt()}，选 ${need} 种</p>
+   ${sub||cp||tm?`<p class="new">${[sub?`开摊补贴 +¥${sub}`:'',cp?`送勺券 ×${cp}`:'',tm||''].filter(Boolean).join(' · ')}</p>`:''}
+   ${S.dfx[S.stage].length?`<div class="bosscard"><small>${isBoss()?'Boss 场':SN[S.stage]+'负面效果'}</small><b class="f">${fxNames(S.dfx[S.stage])}</b><span>${S.dfx[S.stage].map(k=>BOSS[k].d()).join('；')}</span></div>`:''}
+   <div class="colors">${COLORS.slice(0,S.ncol).map((c,i)=>`<button data-c="${i}" class="${sel.includes(i)?'sel':''}" ${i===ban?'disabled title="褪色，不能选"':''}><span class="dot" style="background:${c[1]}"></span>${c[0]}</button>`).join('')}</div>
+   <button class="big f" id="ok" ${sel.length<need?'disabled':''}>开摊</button>
+   ${S.stage===0&&P.auto?`<button id="skip" style="width:100%;margin-top:10px">跳过小场 · 得 1 张勺券</button>`:''}`);
+   $('sheet').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;sel=sel.includes(c)?sel.filter(x=>x!==c):[...sel,c].slice(-need);draw()});
+   $('ok').onclick=()=>{S.wish=sel;hide();render();log('选好买几勺，点「买」开始捞珠');tone(660);tip('goal');for(const k of S.dfx[S.stage])tip('b_'+k);if(!canBuy(1))later(over,800)};
+   if($('skip'))$('skip').onclick=()=>{tip('cp');S.coupon++;S.stage++;tone(880);newStage()}};
+  draw();
+}
+
+/* 新手保底兔兔还没给：第一局（糖果罐）第 1 天小场 */
+const gRab=()=>!P.seen.gRab&&S.day===0&&S.stage===0&&S.jar==='candy';
+/* 小场后的上桌引导（只出现一次）：有空桌位、仓库里有带被动的捏捏时弹。返回是否弹了 */
+function guideTable(){
+  if(P.seen.gTable||![...Array(P.slots).keys()].some(i=>!P.table[i]))return false;
+  const ks=Object.keys(P.inv).filter(k=>P.inv[k]>0&&passive(k.split('|')[0],+k.split('|')[2]));if(!ks.length)return false;
+  const k=ks.find(x=>x.startsWith('rabbit|'))||ks[0],[st,c,r]=k.split('|'),p=passive(st,+r);
+  P.seen.gTable=1;save();
+  show(`<h2 class="f">把捏捏放上桌</h2><div class="hidden">${nie({st,c:+c,r:+r})}</div><p>${RAR[+r][0]} · ${label(k)}带被动「<b>${p.name}</b>」：${p.d}。</p>
+   <p>放上桌后<b>从下一场起生效</b>${p.k==='cash'?`，中场开摊就补上这 ¥${p.v}，以后每局开局都有`:''}。桌上的捏捏每局都生效，直到你在局外把它下桌；局内不能下桌。</p>
+   <button class="big f" id="gtGo">去上桌</button><button id="gtNo" style="width:100%;margin-top:10px">先不用</button>`);
+  $('gtGo').onclick=()=>{tone(660);openShop(advance,true,true)};
+  $('gtNo').onclick=()=>{tone(500);advance()};
+  return true}
+function rating(roi){return roi<1.5?'非酋':roi<3?'普通人':roi<5?'小欧':roi<8?'欧洲人':'欧皇'}
+function settle(){
+  const t=tgt(),last=S.day===2&&S.stage===2,roi=S.val/Math.max(1,S.spent),pct=Math.max(1,Math.min(99,Math.round(100/(1+Math.exp(-(roi-3)*1.1)))));
+  const cr=C.carry+S.T.carry,carry=Math.round(S.val*cr),coins=Math.round(Math.max(0,S.val-t)*.1*L().coin),b=S.best;
+  /* 保底兔兔没在拆袋里出（小场达线太快），结算时补发 */
+  let gift='';if(gRab()){const n=roll({st:'rabbit',r:1});S.inv.push(n);dexRec(n);stash(n);P.seen.gRab=1;save();gift=`<p class="new">新手礼物：${RAR[1][0]} · ${COLORS[n.c][0]}${n.name}（带被动「存钱罐兔」）已入库</p>`}
+  show(`<h2 class="f">第 ${S.day+1} 天${SN[S.stage]} · 达线</h2>
+   <p>花 ¥${S.spent}，开出 ¥${S.val}</p><div class="roi f">赚了 ${Math.round((roi-1)*100)}%</div>
+   <p>超过了 ${pct}% 的玩家 · 欧气评级「${rating(roi)}」</p>
+   <div class="rows">
+    <div><span>最值钱的一件</span><b>${b?`${RAR[b.r][0]} ${COLORS[b.c][0]}${b.name} ¥${b.v}`:'—'}</b></div>
+    <div><span>单批最多连碰</span><b>${S.maxC} 次</b></div>
+    <div><span>加袋总数</span><b>${S.addBags} 袋</b></div>
+    <div><span>转入下一场本金（${Math.round(cr*100)}%）</span><b>+¥${carry}</b></div>
+    <div><span>超额奖励金币${L().coin>1?`（×${L().coin}）`:''}</span><b>${coins}</b></div>
+   </div>${gift}<button class="big f" id="ok">${last?'领取通关奖励':S.stage===2?'Boss 奖励：选一个 buff':'下一场'}</button>`);
+  $('ok').onclick=()=>{S.cash+=carry;P.coins+=coins;save();coinUI();last?win():S.stage===2?buffPick(1):S.stage===0&&guideTable()||advance()};tone(880,.2);
+}
+function advance(){hide();if(S.stage===2){S.day++;newDay()}else{S.stage++;newStage()}}
+function buffPick(left){
+  /* Boss 场后选 buff：先抽好明天的 Boss，可以挑克制它的 */
+  if(!S.nextBoss)S.nextBoss=pick(Object.keys(BOSS));const nb=S.nextBoss;
+  /* 固定组成：1 个克制明天 Boss 的对策（已经有了就不给）+ 2 个通用；卡格子物品的对策只在有该物品的摊位进通用池 */
+  const B=id=>BUFFS.find(b=>b.id===id),ctr=CT[nb]&&!has(CT[nb])?CT[nb]:null;
+  const gen=GEN.filter(id=>!has(id)&&id!==ctr&&(!ITEM[B(id).vs]||L()[B(id).vs])).sort(()=>Math.random()-.5).slice(0,ctr?2:3);
+  const pool=(ctr?[ctr,...gen]:gen).map(B);
+  if(!pool.length||!left){advance();return}
+  tip('buff');for(const b of pool)P.seen['u_'+b.id]=1;save();
+  show(`<h2 class="f">三选一 · Boss 奖励</h2><p>buff 只在本局有效。明天的 Boss：<b>${BOSS[nb].n}</b>（${BOSS[nb].d()}）</p><p class="sub">${ctr?'第一个专门克制明天的 Boss，另外两个是通用收益：稳住明天，还是后面每场都多赚一点？':'克制明天 Boss 的 buff 你已经有了，这次三个都是通用收益。'}</p><div class="buffs">${pool.map(b=>`<button data-b="${b.id}"><b class="f">${b.n}${b.id===ctr?` <span class="vs">克制明天的 Boss</span>`:ITEM[b.vs]&&L()[b.vs]?` <span class="vs">克制${ITEM[b.vs]}</span>`:' <span class="vs">通用</span>'}</b><small>${b.d}</small></button>`).join('')}</div>`);
+  $('sheet').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{S.buffs.push(x.dataset.b);tone(700);buffPick(left-1)});
+}
+function summary(){const rare=S.inv.filter(n=>n.r>0).length;return `${S.fulls?`<p class="new">这局满格 ${S.fulls} 次。去仓库扩台，或者上桌清洁海豹、选腾位 buff，下一局会好打一些。</p>`:''}<div class="rows"><div><span>本局入库捏捏</span><b>${S.inv.length} 只</b></div><div><span>其中稀有以上</span><b>${rare} 只</b></div><div><span>本局开出总价值</span><b>¥${S.tot}</b></div><div><span>图鉴进度</span><b>${dex.size}/${dexTotal()}</b></div><div><span>仓库库存</span><b>${Object.values(P.inv).reduce((a,b)=>a+b,0)} 只</b></div></div>`}
+/* 一局结束后的下一步建议：离下一个金币目标还差多少、照这局的收入还要打几局、卖重复款能拿多少 */
+function nextStep(){
+  const g=nextGoal();if(!g)return '';
+  if(P.coins>=g.c)return `<p class="new">金币够${g.n}了（${g.c} 金币），回首页去仓库升级吧。</p>`;
+  const earn=P.coins-S.coin0,need=g.c-P.coins,cp=clearPlan(),runs=earn>0?Math.ceil(Math.max(0,need-cp.gain)/earn):0;
+  return `<h3>下一步</h3><div class="rows"><div><span>下一个目标</span><b>${g.n} · 还差 ${need} 金币</b></div><div><span>这局赚到</span><b>${earn} 金币${runs?` · 照这样再打约 ${runs} 局`:''}</b></div>${cp.gain?`<div><span>仓库一键清仓（每种被动留最好的一只）</span><b>卖 ${cp.n} 只 · +${cp.gain} 金币${cp.gain>=need?'，够了！':''}</b></div>`:''}</div>${cp.gain?'<p class="sub">点下面的「去仓库卖货」，用「一键清仓」就能卖掉。</p>':''}`}
+/* 结束页按钮：再摆一局（输了时推荐刷金币的摊位）、去仓库卖货、回首页 */
+function endBtns(lose){
+  const fl=farmLv(),lvs=lose&&S.lv!==fl?[fl,S.lv]:[S.lv];
+  $('sheet').insertAdjacentHTML('beforeend',lvs.map((lv,k)=>`<button class="${k?'':'big f'}" data-again="${lv}" style="width:100%;margin-top:10px">再摆一局「${LV[lv].n}」${lose&&lv===fl?' · 刷金币推荐':''}</button>`).join('')+'<button id="toShop" style="width:100%;margin-top:10px">去仓库卖货</button><button id="ok" style="width:100%;margin-top:10px">回到首页</button>');
+  $('sheet').querySelectorAll('[data-again]').forEach(b=>b.onclick=()=>{const lv=+b.dataset.again;tone(660);hide();initRun();S.lv=lv;newDay()});
+  $('ok').onclick=home;$('toShop').onclick=()=>openShop(home)}
+/* 失败保底：每打过一场给 C.failCoin × 摊位金币倍率 */
+function over(){if(S.ended)return;S.ended=true;const ps=S.day*3+S.stage,fc=Math.round(C.failCoin*ps*L().coin);if(fc){P.coins+=fc;save();coinUI()}
+  show(`<h2 class="f">${bossIs('limit')&&S.cash>=price()?'限购用完啦':'本金花光啦'}</h2><p>第 ${S.day+1} 天${SN[S.stage]}差 ¥${tgt()-S.val} 达线（打到第 ${ps+1}/9 场）。开出来的捏捏无论输赢都入库。</p>${fc?`<p class="new">保底金币 +${fc}（打过 ${ps} 场，每场 ${C.failCoin}${L().coin>1?` × ${L().coin}`:''}）</p>`:''}${summary()}${nextStep()}`);endBtns(true)}
+function win(){const l=L(),cb=Math.round(C.clearBonus*l.coin),fst=P.clr[S.lv]?0:l.first,up=S.lv===P.lvMax&&S.lv<LV.length-1;
+  P.coins+=cb+fst;P.clr[S.lv]=1;save();coinUI();
+  show(`<h2 class="f">${l.n} · 三天九场通关！</h2><div class="roi f">摆摊大成功</div><p>通关奖励 ${cb} 金币${fst?` · 首次通关 +${fst}`:''}</p>${up?`<p class="new">可以开放新摊位「${LV[S.lv+1].n}」了：花 ${LV[S.lv+1].unl} 金币，下一局开局时在选摊位里开放</p>`:''}${summary()}${nextStep()}`);endBtns(false);for(let i=0;i<40;i++)confetti()}
+
+function confetti(){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(COLORS)[1];d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+function celebrate(n){
+  /* 弹窗期间暂停自动连拆和达线后的加速拆袋，收下后再接着拆 */
+  const was=S.auto;S.auto=false;S.celeb=true;
+  later(()=>{show(`<div class="hidden">${nie(n)}</div><h2 class="f">隐藏款！${n.name}</h2><p>本周全服仅开出 ${weekN(keyOf(n),3)} 只 · 市场价 ¥${n.v}</p><button class="big f" id="ok">收下</button>`);
+  for(let i=0;i<60;i++)confetti();[523,659,784,1047].forEach((f,i)=>later(()=>tone(f,.2),i*120));
+  $('ok').onclick=()=>{hide();S.auto=was;S.celeb=false;render();if((was||S.rush)&&S.bt&&!S.busy)later(openBag,300)}},500);
+}
+
+$('buy').onclick=buy;
+/* 点标签、Boss 栏、格子状态看说明 */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-info]');if(!el||!S)return;const [k,v]=el.dataset.info.split(':');let t,x;
+  if(k==='buff'){const b=BUFFS.find(y=>y.id===v);t='buff · '+b.n;x=b.d}
+  else if(k==='pass'){const[st,r]=v.split('|'),p=passive(st,+r);if(!p)return;t='上桌被动 · '+p.name;x=p.d}
+  else if(k==='boss'){t='今天的负面效果';x=SN.map((n,i)=>S.dfx[i].length?`${n}：${S.dfx[i].map(bossInfo).join('；')}`:'').filter(Boolean).join('<br>')}
+  else{const M={lock:['锁住的格子','缩台让这一格本场不能放捏捏。'],fd:['褪色','这个颜色本场碰不了，会一直占着格子。换色喷漆 buff 能让它改算许愿色。'],fg:['起雾','颜色还看不清，这一袋碰不了。下一袋显色时，格子里有同色的就自动碰掉。透视镜 buff 能让它当袋就碰。'],tp:['胶带',TIPS.tape[1]],warn:['最后一个空格',TIPS.warn1[1].replace('自动连拆先帮你停下了。','')],rt:['退货','这只开出时遇到了退货单，价值没计入本场，捏捏照样入库。']}[k];if(!M)return;[t,x]=M}
+  tipQ=[];tipShow(t,x)});
+$('shopBtn').onclick=()=>openShop(null,true);
+coinUI();
+$('minus').onclick=()=>{S.n=Math.max(1,S.n-1);render()};
+$('plus').onclick=()=>{if(canBuy(S.n+1))S.n++;render()};
+$('pre').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!b.disabled){S.n=+b.dataset.n;tone(600);render()}};
+$('open').onclick=openBag;
+$('grid').onclick=e=>{const b=e.target.closest('[data-stone]');if(b)smash(+b.dataset.stone)};
+$('auto').onclick=()=>{if(!P.auto)return;S.auto=!S.auto;render();if(S.auto)openBag()};
+home();
+}
+</script>
+</body>
+</html>
