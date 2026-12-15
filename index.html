@@ -269,8 +269,8 @@ button.cell{padding:0;min-height:0;font:inherit;border:0;cursor:pointer}
 .ting .dot{width:14px;height:14px}.ting .dot.w{box-shadow:0 0 0 2px #ffd23f}
 @media (prefers-reduced-motion:reduce){.ctag{animation-duration:1.4s!important}}
 /* 长按「看台面」：弹窗变透明，松手恢复 */
-.peekb{width:100%;margin-top:10px;font-size:15px;min-height:40px;background:var(--panel2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.modal.peek{background:transparent}.modal.peek .sheet{opacity:.08}
+.peekb{touch-action:none;width:100%;margin-top:10px;font-size:15px;min-height:40px;background:var(--panel2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.modal.peek{background:transparent}.modal.peek .sheet{animation:none;opacity:.08;transition:opacity .1s}
 /* 金币够升级时的红点 */
 .rdot{position:relative}.rdot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#e8474f;box-shadow:0 0 0 2px #fff;animation:pulse 1s infinite}
 .sheet .afford{animation:pulse 1s infinite;box-shadow:0 0 0 3px #e8474f,0 5px 0 rgba(0,0,0,.18)}
