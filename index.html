@@ -264,6 +264,7 @@ button.cell{padding:0;min-height:0;font:inherit;border:0;cursor:pointer}
 .bags button.bag{min-height:0;padding:0;border:0;box-shadow:none;width:24px;height:30px;border-radius:5px 5px 9px 9px;cursor:pointer}
 .bags button.bag:disabled{opacity:1;cursor:default}.bags button.bag:not(:disabled):hover{transform:translateY(-3px)}
 .bags .bag:not(.g):not(.k){background:#e9d6bb}.bags .bag:not(.g):not(.k)::before{background:#bf9f78}
+.bags .bag.z{box-shadow:0 0 0 3px #ffd23f,0 0 12px #ffb400;animation:pulse .6s 2}
 .bag.h::after{content:"";position:absolute;left:50%;top:58%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--bc);box-shadow:0 0 0 2px #fff,0 0 7px var(--bc)}
 .ting{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin:0 0 6px;min-height:18px}
 .ting .dot{width:14px;height:14px}.ting .dot.w{box-shadow:0 0 0 2px #ffd23f}
@@ -303,7 +304,7 @@ button.cell{padding:0;min-height:0;font:inherit;border:0;cursor:pointer}
       <div class="shop"><small>买几勺 <span id="lim"></span> <span class="cpn" id="cp"></span></small><div class="step"><button id="minus" aria-label="少一勺">−</button><b class="f" id="nb">2</b><button id="plus" aria-label="多一勺">+</button></div><div class="pre" id="pre"></div></div>
       <div class="queue"><small>袋子 · 点哪袋拆哪袋 <span class="nx" id="nx" hidden>下一袋 ×2</span></small><b class="f" id="qn">0</b><div class="bags" id="bags"></div></div>
     </div>
-    <div class="bowlw"><div class="bowl" id="bowl" aria-label="珠碗"></div><div class="zone" id="zone" hidden><small>松手！停在金色区能多舀大珠子</small><i class="zg"></i><i class="zn" id="zn"></i></div><div class="spoon" id="spoon" aria-hidden="true"></div></div>
+    <div class="bowlw"><div class="bowl" id="bowl" aria-label="珠碗"></div><div class="zone" id="zone" hidden><small>松手！停在金色区必定多一袋</small><i class="zg"></i><i class="zn" id="zn"></i></div><div class="spoon" id="spoon" aria-hidden="true"></div></div>
     <div class="stage">
       <div class="ting" id="ting"></div>
       <div class="grid" id="grid"></div>
@@ -324,8 +325,8 @@ button.cell{padding:0;min-height:0;font:inherit;border:0;cursor:pointer}
 
 <script>
 {
-const C={cash0:50,cashStep:10,cashCost:[150,250,400,600],slotCost:[0,300,900],price:9,sell:.2,dec:.85,rescue:[15,20,25],hint:1/3,betMax:8,zoneB:.15,zoneW:.18,zonePer:900,failCoin:10,retWave:.3,rain:.1,clearBonus:100,beads:[6,10],big:[[0,.15],[1,.35],[2,.30],[3,.15],[4,.05]],gold:.03,note:.25,carry:.15,
- targets:[[40,70,110],[60,95,135],[80,120,165]],stipend:[20,25,30],limit:[7,18,50],up:3,locks:2};
+const C={cash0:50,cashStep:10,cashCost:[150,250,400,600],slotCost:[0,300,900],price:9,sell:.2,dec:.85,rescue:[15,20,25],hint:1/3,betMax:8,zoneMin:2,zoneW:.18,zonePer:900,failCoin:10,retWave:.3,rain:.1,clearBonus:100,beads:[6,10],big:[[0,.15],[1,.35],[2,.30],[3,.15],[4,.05]],gold:.03,note:.25,carry:.15,
+ targets:[[48,84,132],[72,114,162],[96,144,198]],stipend:[20,25,30],limit:[7,18,50],up:3,locks:2};
 const SN=['小场','中场','Boss 场'];
 /* 摊位等级：限制逐级叠加，金币倍率作用于局内金币（超额奖励、通关奖励、原石金币） */
 const LV=[
@@ -348,7 +349,7 @@ const TIPS={
  stone:['石头','占住一格，碰不掉。点它花本金敲掉。锤子 buff、清洁海豹可以对付。'],
  black:['黑袋','队列里黑色的袋子：可能开出石头，也可能是金珠级的好货。透视镜 buff、透明水母能提前看。'],
  tape:['胶带','被粘住的捏捏几袋之内碰不掉，格子上会显示还剩几袋。剪刀 buff、八爪章鱼可以对付。'],
- zone:['亲手舀珠子','按住「买」，力度条会来回摆；松手时停在金色区，每勺都有机会多舀到一颗大珠子（多一袋）。'],
+ zone:['亲手舀珠子','买 2 勺以上时，按住「买」，力度条会来回摆。松手时停在金色区，必定多舀一袋，而且这袋会透出颜色。'],
  warn1:['只剩最后一格','再拆出一只碰不掉的捏捏就满格了：这次进货结束，剩下的袋子作废。可以见好就收，或者继续拆碰碰运气。真满格时可以花本金救场（第一次免费）。自动连拆先帮你停下了。'],
  ret:['退货单','这袋的价值不计入本场（捏捏照样入库）。验货员 buff、验货企鹅可以对付。']};
 const COUNTER={fade:'换色喷漆 buff',price:'熟客价 buff、存钱罐兔',limit:'囤货 buff、抱抱熊、勺券',shrink:'腾位 buff（解开锁住的格子）、扩台',nowish:'纸条翻倍 buff、许愿蛙（许愿落空时照样生效）',fog:'透视镜 buff',retwave:'验货员 buff、验货企鹅',rain:'锤子 buff、清洁海豹'};
@@ -542,7 +543,7 @@ function helpPage(){
   show(`<h2 class="f">玩法说明</h2>
    <h3>基本规则</h3><ol class="rules">
    <li>一局摆 3 天，每天 3 场：小场、中场、Boss 场。每场有目标线，本场价值达线就能结算。</li>
-   <li>选好买几勺，<b>按住「买」</b>：力度条停在金色区能多舀大珠子。捞到的大珠子变成袋子。</li>
+   <li>选好买几勺，捞到的大珠子变成袋子。买 2 勺以上要<b>按住「买」</b>：力度条停在金色区，必定多一袋透色的。</li>
    <li>点哪袋拆哪袋。有的袋子会透出颜色，台面上方「等这些颜色」里有的就能碰。</li>
    <li>拆到<b>许愿色</b>：直接入库，队列 +1 袋。拆到和格子里<b>同色</b>的：碰中，一起入库，+1 袋。</li>
    <li>格子满了又碰不掉，这次进货就结束。本金花光还没达线，这一局就结束了。</li>
@@ -632,7 +633,7 @@ function render(){
   const bags=S.bt?S.bt.bags:[];
   $('qn').textContent=bags.length;$('nx').hidden=!S.nx2;
   const pk=S.busy||S.rush;
-  setKids('bags',bags.slice(0,16).map((b,i)=>`<button class="bag ${b.gold?'g':''}${b.black?' k':''}${b.h?' h':''}${b.black&&seeBlack()?(b.peek?' ks':' kr'):''}" data-bi="${i}" ${b.h?`style="--bc:${COLORS[b.c][1]}"`:''} ${pk?'disabled':''} aria-label="拆这袋${b.h?'（'+COLORS[b.c][0]+'）':b.gold?'（金袋）':b.black?'（黑袋）':''}"></button>`).concat(bags.length>16?['<span>…</span>']:[]));
+  setKids('bags',bags.slice(0,16).map((b,i)=>`<button class="bag ${b.gold?'g':''}${b.black?' k':''}${b.h?' h':''}${b.z?' z':''}${b.black&&seeBlack()?(b.peek?' ks':' kr'):''}" data-bi="${i}" ${b.h?`style="--bc:${COLORS[b.c][1]}"`:''} ${pk?'disabled':''} aria-label="拆这袋${b.h?'（'+COLORS[b.c][0]+'）':b.gold?'（金袋）':b.black?'（黑袋）':''}"></button>`).concat(bags.length>16?['<span>…</span>']:[]));
   /* 听牌：台面上能碰的颜色 + 许愿色 */
   const tc=[...new Set(S.grid.filter(m=>m&&!m.stone&&!m.tape&&!m.fog&&!faded(m.c)&&!isWish(m.c)).map(m=>m.c))];
   $('ting').innerHTML=tc.length||S.wish.length?`<span>等这些颜色</span>${tc.map(c=>`<i class="dot" style="background:${COLORS[c][1]}" title="${COLORS[c][0]}：碰"></i>`).join('')}${S.wish.map(c=>`<i class="dot w" style="background:${COLORS[c][1]}" title="${COLORS[c][0]}：许愿"></i>`).join('')}`:'';
@@ -649,7 +650,7 @@ function render(){
   $('pre').innerHTML=[1,2,3,5].map(k=>`<button data-n="${k}" class="${S.n===k?'on':''}" ${!canBuy(k)||!idle?'disabled':''}>${k} 勺</button>`).join('');
   $('minus').disabled=!idle||S.n<=1;$('plus').disabled=!idle||!canBuy(S.n+1);
   const u=useCp(S.n);
-  $('buy').textContent=`按住买 ${S.n} 勺 · ${cost(S.n)}${u?`（用券 ${u}）`:''}`;
+  $('buy').textContent=`${S.n>=C.zoneMin?'按住':''}买 ${S.n} 勺 · ${cost(S.n)}${u?`（用券 ${u}）`:''}`;
   $('buy').disabled=!idle||!canBuy(S.n);
   $('open').disabled=S.busy||!S.bt||!bags.length||S.auto||S.rush;
   let go=$('go');
@@ -696,13 +697,13 @@ function buy(zone){
     if(has('big')&&Math.random()<.4)b++;
     beads+=nb;big+=Math.min(b,nb);if(Math.random()<C.gold*L().gold)gold++;
   }
-  /* 手舀：停在金区，每勺 C.zoneB 的概率多一颗大珠子 */
-  let zx=0;if(zone)for(let i=0;i<n;i++)if(Math.random()<C.zoneB){zx++;big++;beads++}
   const bags=[...Array(big).fill(0).map(()=>Math.random()<(L().black||0)?{black:1,peek:Math.random()<.3*(S.T.peek>=2?.5:1)}:{}),...Array(gold).fill(0).map(()=>({gold:1}))];
   if(bags.some(b=>b.black))tip('black');
   const fb=S.free;S.free=0;for(let i=0;i<fb;i++)bags.push({});
   bags.forEach(hintBag);
   if(has('first')&&bags.length){bags[0].c=pick(S.wish);if(!bags[0].black)bags[0].h=1}
+  /* 手舀：停在金区，必定多一袋透色的，排在最前面 */
+  if(zone){bags.unshift({c:rnd(S.ncol),h:1,z:1});big++;beads++}
   const bt0=S.bt={bags:[],combo:0,maxC:0,bv:0,n,added:0};S.busy=true;S.scoopAt=[S.day,S.stage];
   /* 捞珠动画：勺子从珠罐捞一勺倒进碗里；普通珠先落，大珠子和金珠最后落、带高光。买多勺合并成一勺，标 ×n */
   const spd=P.spd||1,T0=Math.round(560*spd),show=Math.min(beads+gold,48),step=Math.min(60,1500/show)*spd;
@@ -710,7 +711,7 @@ function buy(zone){
   sp.classList.remove('pour');void sp.offsetWidth;sp.style.animationDuration=Math.round(1000*spd)+'ms';sp.classList.add('pour');
   const nrm=show-big-gold;
   $('bowl').innerHTML=Array.from({length:show},(_,i)=>{const cls=i>=show-gold?'gold':i>=nrm?'big':'',d=T0+i*step+(cls?180*spd:0);if(cls)later(()=>tone(cls==='gold'?1320:990,.06),d/spd+400);return `<span class="bead ${cls}${cls?' shine':''}" style="left:${6+Math.random()*86}%;top:${8+Math.random()*60}%;background:${COLORS[rnd(S.ncol)][1]};animation-delay:${d}ms"></span>`}).join('');
-  log(`${zone?(zx?`舀中金区！多舀到 ${zx} 颗大珠子 · `:'舀中金区！这次没多出大珠子 · '):''}${n} 勺共捞到 ${beads+gold} 颗珠子，大珠子 ${big} 颗${gold?`，还有 ${gold} 颗金珠！`:''}`);if(zone)toast(zx?`金区！+${zx} 大珠子`:'金区！');
+  log(`${zone?'舀中金区！多一袋透色的 · ':''}${n} 勺共捞到 ${beads+gold} 颗珠子，大珠子 ${big} 颗${gold?`，还有 ${gold} 颗金珠！`:''}`);if(zone)toast('金区！多一袋');
   render();
   later(()=>{
     if(S.bt!==bt0){console.warn("stale scoop",S.scoopAt,[S.day,S.stage]);return}
@@ -1142,12 +1143,12 @@ function celebrate(n){
 
 /* 按住「买」：力度条来回摆，松手停住；键盘回车直接买 */
 let zRaf=0,zX=0,zT0=0;const zPos=t=>{const ph=((t-zT0)/C.zonePer)%2;return ph<1?ph:2-ph};
-$('buy').addEventListener('pointerdown',e=>{if($('buy').disabled||zRaf)return;e.preventDefault();tip('zone');zT0=performance.now();$('zone').hidden=false;$('zn').style.left='0%';
+$('buy').addEventListener('pointerdown',e=>{if($('buy').disabled||zRaf||S.n<C.zoneMin)return;e.preventDefault();tip('zone');zT0=performance.now();$('zone').hidden=false;$('zn').style.left='0%';
   const step=t=>{$('zn').style.left=(zPos(t)*100)+'%';zRaf=requestAnimationFrame(step)};zRaf=requestAnimationFrame(step)});
 const zEnd=()=>{if(!zRaf)return;cancelAnimationFrame(zRaf);zRaf=0;zX=zPos(performance.now());$('zone').hidden=true;const hit=Math.abs(zX-.5)<=C.zoneW/2;buy(hit)};
 for(const t of ['pointerup','pointercancel'])window.addEventListener(t,zEnd);
 $('buy').oncontextmenu=e=>e.preventDefault();
-$('buy').onclick=e=>{if(e.detail===0)buy(false)};
+$('buy').onclick=e=>{if(e.detail===0||S.n<C.zoneMin)buy(false)};
 /* 长按看台面 */
 {let pt=0;const on=()=>$('modal').classList.add('peek'),off=()=>{clearTimeout(pt);$('modal').classList.remove('peek')};
  $('modal').addEventListener('pointerdown',e=>{if(e.target.closest('[data-peek]')){e.preventDefault();on()}else if(!e.target.closest('button,select,input,a'))pt=setTimeout(on,300)});
